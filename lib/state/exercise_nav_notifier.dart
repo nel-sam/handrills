@@ -18,15 +18,18 @@ class ExerciseNavNotifier extends ChangeNotifier {
   Function onNextOrPrevious = () => {};
   late Function(int) createExercise;
 
-  ExerciseNavNotifier(
-      {required ExerciseType exerciseType,
-      List<Dongsa>? selectedVerbs,
-      bool shuffle = false}) {
+  ExerciseNavNotifier({
+    required ExerciseType exerciseType,
+    List<Dongsa>? selectedVerbs,
+    bool shuffle = false,
+  }) {
     switch (exerciseType) {
       case ExerciseType.Dongsa:
         this._maxIndex = selectedVerbs!.length - 1;
-        this.createExercise =
-            new DongsaGenerator(shuffle, selectedVerbs).createExercise;
+        this.createExercise = new DongsaGenerator(
+          shuffle,
+          selectedVerbs,
+        ).createExercise;
         break;
       case ExerciseType.Count:
         this._maxIndex = CountGenerator.getMaxIndex();
@@ -55,12 +58,12 @@ class ExerciseNavNotifier extends ChangeNotifier {
   }
 
   debouncedNotifyListeners() {
-    if (!_debounce.isActive) {
-      _debounce.cancel();
-    }
+    _debounce.cancel();
 
     _debounce = Timer(
-        const Duration(milliseconds: DEBOUNCE_TIME), () => notifyListeners());
+      const Duration(milliseconds: DEBOUNCE_TIME),
+      () => notifyListeners(),
+    );
   }
 
   getActive() {

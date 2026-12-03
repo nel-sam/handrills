@@ -1,11 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:nrs_flutter_lib/constants.dart';
 
 class SiganNotifier extends ChangeNotifier {
   late Function() _getStateItem;
-  Timer _debounce = Timer(const Duration(milliseconds: 0), () {});
 
   SiganNotifier(Function() getStateItem) {
     _getStateItem = getStateItem;
@@ -17,12 +15,12 @@ class SiganNotifier extends ChangeNotifier {
   }
 
   debouncedNotifyListeners() {
-    if (!_debounce.isActive) {
-      _debounce.cancel();
-    }
+    _debounce.cancel();
 
     _debounce = Timer(
-        const Duration(milliseconds: DEBOUNCE_TIME), () => notifyListeners());
+      const Duration(milliseconds: DEBOUNCE_TIME),
+      () => notifyListeners(),
+    );
   }
 
   getStateItem() {
