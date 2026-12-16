@@ -32,7 +32,7 @@
   "numberChart": "Number chart",
   "verbChart": "Verb chart",
   "next_exercise": "Next Exercise",
-  "timeDesc": "For hours up to 12 use short form of Native numbers (한시, 두시, 세시), Sino numbers (일, 이, 삼 ) for hours 13 and up and for minutes and seconds",
+  "timeDesc": "For hours 1 to 12, use the short forms of Native numbers (한 시, 두 시, 세 시). For hours 13 and up, minutes and seconds, use Sino numbers (십삼 시, 이십 분, 삼 초).",
   "numbersExercise": "Numbers",
   "coming_soon": "Coming soon…",
   "home": "Home",
@@ -84,5 +84,8 @@
   "ageDesc": "Write the age as a Native Korean number followed by 살. 1, 2, 3, 4 and 20 use their short forms: 한 살, 두 살, 세 살, 네 살, 스무 살.",
   "age_correct_message": "You got the age right. Keep practicing!",
   "age_hint_used_message": "You completed the age with a hint.",
-  "age_corrected_message": "You corrected the age and completed the exercise."
+  "age_corrected_message": "You corrected the age and completed the exercise.",
+  "sigan_correct_message": "You wrote the time correctly!",
+  "sigan_hint_used_message": "You completed the time with a hint.",
+  "sigan_corrected_message": "You completed the time after fixing a wrong answer."
 }

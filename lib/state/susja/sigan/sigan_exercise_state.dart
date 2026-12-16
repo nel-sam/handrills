@@ -1,13 +1,16 @@
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+
 class SiganExerciseState {
-  List<String> correctHours;
+  final List<String> correctHours;
   String userHour = '';
-  List<String> correctMins;
+  final List<String> correctMins;
   String userMin = '';
-  List<String> correctSecs;
+  final List<String> correctSecs;
   String userSec = '';
-  String hour;
-  String min;
-  String sec;
+  final CAnswerAttempt attempt = CAnswerAttempt();
+  final String hour;
+  final String min;
+  final String sec;
 
   SiganExerciseState({
     required this.hour,
@@ -18,27 +21,23 @@ class SiganExerciseState {
     required this.correctSecs,
   });
 
-  clear() {
-    this.userHour = '';
-    this.userMin = '';
-    this.userSec = '';
-  }
+  CAnswerField get hourField =>
+      (key: 'hour', value: userHour, correctValues: correctHours);
+  CAnswerField get minuteField =>
+      (key: 'minute', value: userMin, correctValues: correctMins);
+  CAnswerField get secondField =>
+      (key: 'second', value: userSec, correctValues: correctSecs);
 
-  bool getIsCorrect() {
-    return this.correctHours.contains(this.userHour) &&
-        this.correctMins.contains(this.userMin) &&
-        this.correctSecs.contains(this.userSec);
-  }
+  List<CAnswerField> get answerFields => [hourField, minuteField, secondField];
 
-  updateHour(String input) {
-    this..userHour = input;
-  }
+  bool get isAnswerComplete =>
+      correctHours.contains(userHour) &&
+      correctMins.contains(userMin) &&
+      correctSecs.contains(userSec);
 
-  updateMin(String input) {
-    this.userMin = input;
-  }
+  void updateHour(String input) => userHour = input;
 
-  updateSec(String input) {
-    this..userSec = input;
-  }
+  void updateMin(String input) => userMin = input;
+
+  void updateSec(String input) => userSec = input;
 }

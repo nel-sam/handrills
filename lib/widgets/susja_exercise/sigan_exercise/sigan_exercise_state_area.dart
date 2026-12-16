@@ -1,57 +1,131 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/state/susja/sigan/sigan_exercise_state.dart';
-import 'package:handrills/widgets/shared/hd_free_form_entry_wrapper.dart';
-import 'package:nrs_flutter_lib/widgets/n_free_form_entry.dart';
+import 'package:handrills/widgets/shared/exercise_actions.dart';
+import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 
 class SiganExerciseStateArea extends StatefulWidget {
+  const SiganExerciseStateArea({
+    super.key,
+    required this.state,
+    required this.canGoPrevious,
+    required this.isLast,
+    required this.onPrevious,
+    required this.onNext,
+    this.onStateChanged,
+  });
+
   final SiganExerciseState state;
-  const SiganExerciseStateArea({required this.state, Key? key})
-      : super(key: key);
+  final bool canGoPrevious;
+  final bool isLast;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final VoidCallback? onStateChanged;
 
   @override
   State<SiganExerciseStateArea> createState() => _SiganExerciseStateAreaState();
 }
 
 class _SiganExerciseStateAreaState extends State<SiganExerciseStateArea> {
+  final Map<String, GlobalKey<CUniversalTextInputState>> _inputKeys = {};
+  String? _lastFocusedKey;
+
+  @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        HdFreeFormEntryWrapper(
-          showBoxLabel: true,
-          widthType: NFreeFormWidths.full,
-          hintValue: HD.t('hour'),
-          onCorrect: () {
-            setState(() {});
-          },
-          onChanged: (String newValue) => widget.state.updateHour(newValue),
-          initialValue: widget.state.userHour,
-          correctValues: widget.state.correctHours,
+        _buildField(
+          unit: '시',
+          field: widget.state.hourField,
+          onChanged: widget.state.updateHour,
         ),
-        HdFreeFormEntryWrapper(
-          showBoxLabel: true,
-          widthType: NFreeFormWidths.full,
-          hintValue: HD.t('minute'),
-          onChanged: (String newValue) => widget.state.updateMin(newValue),
-          initialValue: widget.state.userMin,
-          correctValues: widget.state.correctMins,
-          onCorrect: () {
-            setState(() {});
-          },
+        const SizedBox(height: 10),
+        _buildField(
+          unit: '분',
+          field: widget.state.minuteField,
+          onChanged: widget.state.updateMin,
         ),
-        HdFreeFormEntryWrapper(
-          showBoxLabel: true,
-          widthType: NFreeFormWidths.full,
-          hintValue: HD.t('second'),
-          onChanged: (String newValue) => widget.state.updateSec(newValue),
-          initialValue: widget.state.userSec,
-          correctValues: widget.state.correctSecs,
-          onCorrect: () {
-            setState(() {});
-          },
-        )
+        const SizedBox(height: 10),
+        _buildField(
+          unit: '초',
+          field: widget.state.secondField,
+          onChanged: widget.state.updateSec,
+        ),
+        const SizedBox(height: 18),
+        ExerciseActions(
+          onPrevious: widget.canGoPrevious ? widget.onPrevious : null,
+          onHint: _hintTarget == null ? null : _giveHint,
+          onNext: widget.onNext,
+          nextLabel: HD.t(widget.isLast ? 'finish_session' : 'next'),
+        ),
       ],
     );
+  }
+
+  Widget _buildField({
+    required String unit,
+    required CAnswerField field,
+    required ValueChanged<String> onChanged,
+  }) {
+    return Row(
+      key: ValueKey('sigan-field-$unit'),
+      children: [
+        Expanded(
+          child: HdUniversalTextInputWrapper(
+            attempt: widget.state.attempt,
+            inputKey: _inputKey(field.key),
+            fieldKey: field.key,
+            onFocused: () => _lastFocusedKey = field.key,
+            value: field.value,
+            correctValues: field.correctValues,
+            onChanged: (newValue) {
+              onChanged(newValue);
+              setState(() {});
+              widget.onStateChanged?.call();
+            },
+            onHintUsed: () => setState(() {}),
+            onCorrect: () => setState(() {}),
+            showProgressDots: false,
+          ),
+        ),
+        const SizedBox(width: 10),
+        _buildUnitBadge(unit),
+      ],
+    );
+  }
+
+  Widget _buildUnitBadge(String unit) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Text(
+        unit,
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: colors.onPrimaryContainer,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
+  }
+
+  GlobalKey<CUniversalTextInputState> _inputKey(String fieldKey) =>
+      _inputKeys.putIfAbsent(fieldKey, GlobalKey.new);
+
+  /// The field Hint helps with: the last one used, else the first unfinished.
+  CAnswerField? get _hintTarget => widget.state.attempt
+      .hintTarget(widget.state.answerFields, _lastFocusedKey);
+
+  void _giveHint() {
+    final target = _hintTarget;
+    if (target != null) _inputKey(target.key).currentState?.giveHint();
   }
 }
