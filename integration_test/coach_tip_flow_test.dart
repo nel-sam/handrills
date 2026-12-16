@@ -3,7 +3,7 @@ import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/state/susja/count/count_category.dart';
 import 'package:handrills/widgets/menus/cards/square_menu_card.dart';
 import 'package:handrills/widgets/menus/cards/wide_menu_card.dart';
-import 'package:handrills/widgets/susja_exercise/number_chart.dart';
+import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';

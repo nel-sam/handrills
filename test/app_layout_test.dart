@@ -8,7 +8,7 @@ import 'package:handrills/widgets/menus/main_menu.dart';
 import 'package:handrills/widgets/shared/ad_card.dart';
 import 'package:handrills/widgets/shared/hd_chart_button.dart';
 import 'package:handrills/widgets/susja_exercise/age/age_exercise.dart';
-import 'package:handrills/widgets/susja_exercise/number_chart.dart';
+import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';

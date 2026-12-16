@@ -48,7 +48,7 @@ class MainMenu extends StatelessWidget {
               HeroMenuCard(
                 transLabel: HD.t('verbs'),
                 label: '동사',
-                imageAssetPath: 'assets/banners/stairs.jpg',
+                imageAssetPath: 'assets/banners/verbs_hero.svg',
                 onTap: () => _open(context, const DongsaMenu()),
               ),
               const SizedBox(height: 14),

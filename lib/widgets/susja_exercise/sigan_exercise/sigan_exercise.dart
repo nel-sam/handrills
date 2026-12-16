@@ -11,7 +11,7 @@ import 'package:handrills/widgets/shared/hd_coach_tip_sheet.dart';
 import 'package:handrills/widgets/shared/hd_exercise_header.dart';
 import 'package:handrills/widgets/shared/hd_exercise_reward_sheet.dart';
 import 'package:handrills/widgets/shared/hd_session_progress.dart';
-import 'package:handrills/widgets/susja_exercise/number_chart.dart';
+import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart';
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/clock.dart';
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/sigan_exercise_state_area.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,7 +84,7 @@ class SiganExercise extends StatelessWidget {
               : [
                   HdChartButton(
                     text: HD.t('numberChart'),
-                    chart: (_) => NumberChart(),
+                    chart: (_) => const NumberChart(),
                   ),
                 ],
         ),

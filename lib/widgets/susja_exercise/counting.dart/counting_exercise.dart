@@ -10,7 +10,7 @@ import 'package:handrills/widgets/shared/hd_exercise_header.dart';
 import 'package:handrills/widgets/shared/hd_exercise_reward_sheet.dart';
 import 'package:handrills/widgets/shared/hd_session_progress.dart';
 import 'package:handrills/widgets/susja_exercise/counting.dart/counting_exercise_state_area.dart';
-import 'package:handrills/widgets/susja_exercise/number_chart.dart';
+import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 
@@ -91,7 +91,7 @@ class _CountingExerciseState extends State<CountingExercise> {
             : [
                 HdChartButton(
                   text: HD.t('numberChart'),
-                  chart: (_) => NumberChart(),
+                  chart: (_) => const NumberChart(),
                 ),
               ],
       ),

@@ -1,3 +1,4 @@
+import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/lang_data/dongsa.dart';
 import 'package:handrills/state/dongsa/dongsa_sessions.dart';
@@ -47,9 +48,7 @@ class _DongsaMenuState extends State<DongsaMenu> {
         final store = snapshot.data;
         if (store == null) {
           return Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(semanticsLabel: HD.t('loading')),
-            ),
+            body: const Center(child: NSpinner()),
           );
         }
         return ListenableBuilder(

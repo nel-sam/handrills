@@ -14,7 +14,7 @@ import 'package:handrills/widgets/shared/hd_hero_card.dart';
 import 'package:handrills/widgets/shared/hd_session_progress.dart';
 import 'package:handrills/widgets/susja_exercise/age/age_balloons.dart';
 import 'package:handrills/widgets/susja_exercise/age/age_exercise_state_area.dart';
-import 'package:handrills/widgets/susja_exercise/number_chart.dart';
+import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
@@ -83,7 +83,7 @@ class AgeExercise extends StatelessWidget {
               : [
                   HdChartButton(
                     text: HD.t('numberChart'),
-                    chart: (_) => NumberChart(),
+                    chart: (_) => const NumberChart(),
                   ),
                 ],
         ),

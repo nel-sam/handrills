@@ -6,12 +6,12 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:handrills/constants.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/hd_themes.dart';
+import 'package:handrills/widgets/keyboard_message/keyboard_message_page.dart';
 import 'package:handrills/widgets/menus/main_menu.dart';
 import 'package:handrills/widgets/shared/ad_card.dart';
 import 'package:handrills/widgets/shared/keyboard_inset_above_footer.dart';
 import 'package:handrills/widgets/shared/max_width_content.dart';
 import 'package:localization/localization.dart';
-import 'package:nrs_flutter_lib/widgets/n_keyboard_message.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,7 +34,7 @@ Future<bool> getIsFirstTimeSetting() async {
 
 Future setFirstTimeSetting() async {
   final preferences = (await SharedPreferences.getInstance());
-  preferences.setBool("isFirstTime", false);
+  await preferences.setBool("isFirstTime", false);
 }
 
 class HandDrillsHomePage extends StatefulWidget {
@@ -100,26 +100,22 @@ class _HandDrillsHomePageState extends State<HandDrillsHomePage> {
         future: getIsFirstTimeSetting(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.done) {
-            if ((snapshot.data as bool)) {
-              return NKeyboardMessage(
-                welcomeText: HD.t('welcome_to_handrills'),
+            if (snapshot.data ?? true) {
+              return KeyboardMessagePage(
                 detailsText: HD.t('korean_keyboard_needed'),
                 instructionsButtonText: HD.t('instructions'),
-                continueLinkText: HD.t('continue'),
-                imageUrl: 'assets/banners/slant_keyboard.png',
+                continueText: HD.t('continue'),
                 onContinue: () async {
                   await setFirstTimeSetting();
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => MainMenu()),
-                  );
+                  // Rebuilding reads the setting again and shows the menu.
+                  if (mounted) setState(() {});
                 },
               );
             } else {
               return MainMenu();
             }
           } else {
-            return NSpinner();
+            return const Center(child: NSpinner());
           }
         });
   }

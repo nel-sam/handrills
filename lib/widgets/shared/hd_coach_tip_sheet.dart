@@ -1,5 +1,5 @@
 import 'package:handrills/hd_helpers.dart';
-import 'package:handrills/widgets/susja_exercise/number_chart.dart';
+import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
 
@@ -25,7 +25,7 @@ Future<void> showHdCoachTipSheet({
     examplesTitle: examplesTitle,
     examples: examples,
     linkText: HD.t('seeNumberChart'),
-    linkDestination: (_) => NumberChart(),
+    linkDestination: (_) => const NumberChart(),
     dismissText: HD.t('gotIt'),
   );
 }

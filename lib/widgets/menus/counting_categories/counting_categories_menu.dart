@@ -1,3 +1,4 @@
+import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/state/susja/count/count_category.dart';
@@ -49,7 +50,7 @@ class _CountingCategoriesMenuState extends State<CountingCategoriesMenu> {
                       return Center(child: Text(HD.t('count_progress_error')));
                     }
                     if (store == null) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const Center(child: NSpinner());
                     }
                     return AnimatedBuilder(
                       animation: store,
