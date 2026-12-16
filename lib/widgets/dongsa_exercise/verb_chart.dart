@@ -1,102 +1,80 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/lang_data/dongsa.dart';
-import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
-import 'package:nrs_flutter_lib/widgets/n_text_span.dart';
-
-class ChartRow extends StatelessWidget {
-  final String label;
-
-  final String conj;
-  const ChartRow({
-    Key? key,
-    required this.label,
-    required this.conj,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          color: Theme.of(context).colorScheme.primary,
-          child: Row(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: NTextSpan(
-                  label,
-                  textAlign: TextAlign.end,
-                  textStyle:
-                      TextStyle(color: Theme.of(context).colorScheme.onPrimary),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 18),
-          child: NTextSpan(
-            conj,
-            textAlign: TextAlign.start,
-            textStyle: TextStyle(
-                fontSize: Theme.of(context).textTheme.bodyLarge!.fontSize),
-          ),
-        ),
-      ],
-    );
-  }
-}
+import 'package:handrills/lang_data/dongsa_forms.dart';
+import 'package:handrills/widgets/dongsa_exercise/verb_chart_row.dart';
+import 'package:handrills/widgets/shared/hd_hero_card.dart';
+import 'package:material_ui/material_ui.dart';
 
 class VerbChart extends StatelessWidget {
-  final Dongsa dongsa;
+  const VerbChart({super.key, required this.dongsa});
 
-  const VerbChart({
-    Key? key,
-    required this.dongsa,
-  }) : super(key: key);
+  final Dongsa dongsa;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final forms = dongsaForms(dongsa);
+    String answerFor(String tense, {required bool isPositive}) => forms
+        .firstWhere((form) =>
+            form.tenseKey == tense && form.isPositive == isPositive)
+        .answer;
+
     return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: Nrs.NrsAppBar(title: dongsa.infinitive, context: context),
-      body: Center(
-        child: Column(
-          children: [
-            SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(28.0),
-                child: Column(
-                  children: [
-                    ChartRow(
-                      label: HD.t('present'),
-                      conj: dongsa.banmar.present,
+      appBar: AppBar(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        elevation: 0,
+        toolbarHeight: 72,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          color: theme.colorScheme.onSurface,
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        titleSpacing: 0,
+        title: Text(
+          HD.t('verbChart'),
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: theme.colorScheme.onSurface,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        children: [
+          HdHeroCard(
+            child: SizedBox(
+              height: 108,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    dongsa.infinitive,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: theme.colorScheme.inversePrimary,
+                      fontWeight: FontWeight.w800,
                     ),
-                    ChartRow(
-                      label: HD.t('past'),
-                      conj: dongsa.banmar.past,
+                  ),
+                  Text(
+                    dongsa.translation,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.onInverseSurface,
+                      fontWeight: FontWeight.w700,
                     ),
-                    ChartRow(
-                      label: HD.t('future'),
-                      conj: '${dongsa.banmar.futureStem} 거야',
-                    ),
-                    // ChartRow(
-                    //   label: HD.t('conditional'),
-                    //   conj: '${dongsa.stem}겠어',
-                    // ),
-                    ChartRow(
-                      label: HD.t('propositive'),
-                      conj: '${dongsa.stem}자',
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
+          ),
+          for (final tense in dongsaTenseKeys) ...[
+            const SizedBox(height: 16),
+            VerbChartRow(
+              label: HD.t(tense),
+              positive: answerFor(tense, isPositive: true),
+              negative: answerFor(tense, isPositive: false),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

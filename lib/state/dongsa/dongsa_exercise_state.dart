@@ -1,22 +1,31 @@
-import 'dart:collection';
-
 import 'package:handrills/lang_data/dongsa.dart';
+import 'package:handrills/lang_data/dongsa_forms.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 
 class DongsaExerciseState {
-  HashMap<int, String> userInput = new HashMap<int, String>();
-  Dongsa dongsa;
+  DongsaExerciseState({required this.dongsa})
+      : forms = dongsaForms(dongsa),
+        activeFormKey = 'present_positive';
 
-  DongsaExerciseState({required this.dongsa});
+  final Dongsa dongsa;
+  final List<DongsaForm> forms;
+  final Map<String, String> userInput = {};
+  final CAnswerAttempt attempt = CAnswerAttempt();
+  String activeFormKey;
 
-  getUserInput(int index) {
-    return userInput[index] ?? '';
+  String getUserInput(String key) => userInput[key] ?? '';
+
+  void updateUserInput(String key, String newValue) {
+    userInput[key] = newValue;
   }
 
-  updateUserInput(int index, String newValue) {
-    userInput[index] = newValue;
-  }
+  List<String> correctValues(DongsaForm form) => dongsaCorrectValues(form);
 
-  clear() {
-    userInput.clear();
-  }
+  CAnswerField answerField(DongsaForm form) => (
+        key: form.key,
+        value: getUserInput(form.key),
+        correctValues: correctValues(form),
+      );
+
+  List<CAnswerField> get answerFields => forms.map(answerField).toList();
 }

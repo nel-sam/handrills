@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Top row of an exercise screen: back button, [title] and an
-/// "[current] / [total]" pill.
+/// "[current] / [total]" pill, with any [trailing] widgets before the pill.
 class HdExerciseHeader extends StatelessWidget {
   const HdExerciseHeader({
     super.key,
     required this.title,
     required this.current,
     required this.total,
+    this.trailing = const [],
   });
 
   final String title;
@@ -15,6 +16,7 @@ class HdExerciseHeader extends StatelessWidget {
   /// 1-based number of the question on screen.
   final int current;
   final int total;
+  final List<Widget> trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +41,7 @@ class HdExerciseHeader extends StatelessWidget {
             ),
           ),
         ),
+        for (final widget in trailing) ...[widget, const SizedBox(width: 8)],
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(

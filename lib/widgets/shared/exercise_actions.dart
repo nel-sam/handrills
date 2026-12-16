@@ -54,8 +54,9 @@ class ExerciseActions extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: colors.primaryContainer,
                 foregroundColor: colors.onPrimaryContainer,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                // More room after the label than before the icon, so the
+                // word doesn't hug the button's edge.
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 20, 14),
               ),
             ),
           ),

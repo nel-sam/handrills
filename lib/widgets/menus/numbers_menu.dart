@@ -1,49 +1,70 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:handrills/hd_helpers.dart';
-import 'package:handrills/widgets/susja_exercise/age/age_exercise.dart';
+import 'package:handrills/widgets/menus/cards/square_menu_card.dart';
+import 'package:handrills/widgets/menus/cards/wide_menu_card.dart';
 import 'package:handrills/widgets/menus/counting_categories/counting_categories_menu.dart';
+import 'package:handrills/widgets/menus/menu_page_header.dart';
+import 'package:handrills/widgets/susja_exercise/age/age_exercise.dart';
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/sigan_exercise.dart';
-import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
-import 'package:nrs_flutter_lib/widgets/n_menu_button.dart';
-import 'package:nrs_flutter_lib/widgets/n_menu_header.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NumbersMenu extends StatelessWidget {
-  const NumbersMenu({Key? key}) : super(key: key);
+  const NumbersMenu({super.key});
+
+  void _open(BuildContext context, Widget destination) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => destination));
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: Nrs.NrsAppBar(context: context),
-      body: Center(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              NMenuHeader(
-                  icon: Icons.widgets_outlined,
-                  transLabel: HD.t('numbers'),
-                  label: '숫자'),
-              Column(
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final cardWidth = (constraints.maxWidth - 40 - 12) / 2;
+            final cardHeight = (cardWidth * 0.89).clamp(0.0, 200.0);
+
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  NMenuButton(
-                    destination: SiganExercise(),
-                    label: HD.t('time'),
-                    transLabel: '시간',
+                  MenuPageHeader(title: HD.t('numbers')),
+                  const SizedBox(height: 22),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SquareMenuCard(
+                          transLabel: HD.t('time'),
+                          label: '시간',
+                          watermarkChar: '시',
+                          height: cardHeight,
+                          onTap: () => _open(context, const SiganExercise()),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SquareMenuCard(
+                          transLabel: HD.t('age'),
+                          label: '나이',
+                          watermarkChar: '나',
+                          isBoldMode: true,
+                          height: cardHeight,
+                          onTap: () => _open(context, const AgeExercise()),
+                        ),
+                      ),
+                    ],
                   ),
-                  NMenuButton(
-                    destination: AgeExercise(),
-                    label: HD.t('age'),
-                    transLabel: '나이',
-                  ),
-                  NMenuButton(
-                    destination: const CountingCategoriesMenu(),
-                    label: HD.t('counting'),
-                    transLabel: '계산',
+                  const SizedBox(height: 12),
+                  WideMenuCard(
+                    transLabel: HD.t('counting'),
+                    label: '수 세기',
+                    onTap: () => _open(context, const CountingCategoriesMenu()),
                   ),
                 ],
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

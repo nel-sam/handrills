@@ -9,3 +9,7 @@ class HDIcons {
   static IconData numbers = Icons.widgets_outlined;
   static IconData verbs = Icons.nordic_walking_outlined;
 }
+
+/// English labels on the menu cards: large and tightly spaced.
+const MENU_CARD_LABEL_FONT_SIZE = 27.0;
+const MENU_CARD_LETTER_SPACING = -2.0;

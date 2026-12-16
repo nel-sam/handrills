@@ -42,11 +42,6 @@ class ExerciseNavNotifier extends ChangeNotifier {
     this._states.add(this.createExercise(this._activeIndex));
   }
 
-  void clearInput() {
-    _states[_activeIndex].clear();
-    debouncedNotifyListeners();
-  }
-
   debouncedNotifyListeners() {
     _debounce.cancel();
 
