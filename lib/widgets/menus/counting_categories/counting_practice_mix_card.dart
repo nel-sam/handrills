@@ -1,0 +1,67 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:handrills/widgets/shared/hd_hero_card.dart';
+import 'package:handrills/hd_helpers.dart';
+
+/// The dark "Practice mix" card: how many categories are selected, and Start.
+class CountingPracticeMixCard extends StatelessWidget {
+  const CountingPracticeMixCard({
+    super.key,
+    required this.selectedCount,
+    required this.totalCount,
+    required this.onStart,
+  });
+
+  final int selectedCount;
+  final int totalCount;
+
+  /// Null disables Start.
+  final VoidCallback? onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return HdHeroCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            HD.t('counting_practice_mix').toUpperCase(),
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: colorScheme.inversePrimary,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.1,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            HD.t(
+              'counting_categories_selected',
+              inserts: [selectedCount.toString(), totalCount.toString()],
+            ),
+            style: theme.textTheme.headlineMedium?.copyWith(
+              color: colorScheme.onInverseSurface,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: onStart,
+              icon: const Icon(Icons.arrow_forward),
+              label: Text(HD.t('start')),
+              style: FilledButton.styleFrom(
+                backgroundColor: colorScheme.secondary,
+                foregroundColor: colorScheme.onSecondary,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

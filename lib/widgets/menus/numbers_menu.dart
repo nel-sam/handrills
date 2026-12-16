@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/widgets/susja_exercise/age/age_exercise.dart';
-import 'package:handrills/widgets/susja_exercise/counting.dart/counting_exercise.dart';
+import 'package:handrills/widgets/menus/counting_categories/counting_categories_menu.dart';
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/sigan_exercise.dart';
 import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
 import 'package:nrs_flutter_lib/widgets/n_menu_button.dart';
@@ -36,7 +36,7 @@ class NumbersMenu extends StatelessWidget {
                     transLabel: '나이',
                   ),
                   NMenuButton(
-                    destination: CountingExercise(),
+                    destination: const CountingCategoriesMenu(),
                     label: HD.t('counting'),
                     transLabel: '계산',
                   ),

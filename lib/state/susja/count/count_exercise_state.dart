@@ -1,32 +1,31 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:handrills/state/susja/count/count_category.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 
 class CountExerciseState {
-  final IconData icon;
-  final String label;
+  final CountCategory category;
   final int count;
   final List<String> correctAnswers;
-  final String counter;
-  final bool isSino;
   String userInput = '';
+  final CAnswerAttempt attempt = CAnswerAttempt();
+
+  /// Whether this question's result went into the category's % correct.
+  /// Each question counts once, at completion or when first left unfinished.
+  bool resultRecorded = false;
+
+  static const answerKey = 'answer';
 
   CountExerciseState({
-    required this.icon,
-    required this.label,
-    required this.isSino,
+    required this.category,
     required this.count,
-    required this.counter,
     required this.correctAnswers,
   });
 
-  clear() {
-    return this.userInput = '';
-  }
+  bool get isCorrect => correctAnswers.contains(userInput);
 
-  bool getIsCorrect() {
-    return this.correctAnswers.contains(this.userInput);
-  }
+  CAnswerField get answerField =>
+      (key: answerKey, value: userInput, correctValues: correctAnswers);
 
-  updateCount(String userInput) {
-    this.userInput = userInput;
+  void updateCount(String value) {
+    userInput = value;
   }
 }

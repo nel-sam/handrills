@@ -5,7 +5,6 @@ import 'package:handrills/lang_data/dongsa.dart';
 import 'package:handrills/state/dongsa/dongs_generator.dart';
 import 'package:handrills/state/enums.dart';
 import 'package:handrills/state/susja/age/age_generator.dart';
-import 'package:handrills/state/susja/count/count_generator.dart';
 import 'package:handrills/state/susja/sigan/sigan_generator.dart';
 import 'package:nrs_flutter_lib/constants.dart';
 
@@ -29,10 +28,6 @@ class ExerciseNavNotifier extends ChangeNotifier {
           shuffle,
           selectedVerbs,
         ).createExercise;
-        break;
-      case ExerciseType.Count:
-        this._maxIndex = CountGenerator.getMaxIndex();
-        this.createExercise = CountGenerator.createExercise;
         break;
       case ExerciseType.Age:
         this._maxIndex = AgeGenerator.getMaxIndex();
