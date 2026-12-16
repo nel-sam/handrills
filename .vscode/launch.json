@@ -10,6 +10,26 @@
       "type": "dart"
     },
     {
+      // Debugs the integration test open in the editor. Pinned to a simulator
+      // because the tests clear the app's SharedPreferences.
+      "name": "Integration test: current file (iPhone Simulator)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "program": "${file}",
+      // iPhone 18 Pro Max. Same simulator nalelu's tests use.
+      "deviceId": "C8833DA1-3E0A-4966-92EE-73F5FAE71D37"
+    },
+    {
+      "name": "Integration tests: all (iPhone Simulator)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "program": "integration_test/",
+      // iPhone 18 Pro Max. Same simulator nalelu's tests use.
+      "deviceId": "C8833DA1-3E0A-4966-92EE-73F5FAE71D37"
+    },
+    {
       "name": "Perf profile mode",
       "request": "launch",
       "type": "dart",

@@ -60,8 +60,15 @@ class _DongsaChooseMenuState extends State<DongsaChooseMenu> {
     );
   }
 
+  // Progress changes while a session started here is open; rebuild so the
+  // dashes and the status filters are current on return.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: widget.store,
+        builder: (context, _) => _buildPage(context),
+      );
+
+  Widget _buildPage(BuildContext context) {
     final matching = _matching;
     final selected =
         matching.where((verb) => !_unticked.contains(verb.infinitive)).toList();

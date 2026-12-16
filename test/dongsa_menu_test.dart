@@ -115,4 +115,20 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('the chooser shows progress made while it is open',
+      (tester) async {
+    await pumpMenu(tester);
+    await openChooser(tester);
+    DongsaVerbRow row() => tester.widget<DongsaVerbRow>(
+          find.byKey(const ValueKey('dongsa-row-끄다')),
+        );
+    expect(row().completedCount, 0);
+
+    final menu = tester.widget<DongsaChooseMenu>(find.byType(DongsaChooseMenu));
+    await tester.runAsync(() => menu.store.recordCompletedPractice('끄다'));
+    await tester.pump();
+
+    expect(row().completedCount, 1);
+  });
 }
