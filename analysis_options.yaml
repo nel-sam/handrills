@@ -1,0 +1,8 @@
+# Keeps generated and platform folders out of `flutter analyze`. iOS builds
+# check Swift Package sources out under build/, which aren't project code.
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
