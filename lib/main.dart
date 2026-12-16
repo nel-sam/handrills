@@ -20,7 +20,7 @@ void main() {
   MobileAds.instance.initialize();
 
   final RequestConfiguration requestConfiguration = RequestConfiguration(
-      tagForUnderAgeOfConsent: TagForUnderAgeOfConsent.yes);
+      ageRestrictedTreatment: AgeRestrictedTreatment.unspecified);
   MobileAds.instance.updateRequestConfiguration(requestConfiguration);
 
   runApp(const HandrillsApp());
