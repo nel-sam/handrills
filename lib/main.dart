@@ -1,11 +1,16 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:handrills/constants.dart';
 import 'package:handrills/hd_helpers.dart';
+import 'package:handrills/hd_themes.dart';
 import 'package:handrills/widgets/menus/main_menu.dart';
+import 'package:handrills/widgets/shared/ad_card.dart';
+import 'package:handrills/widgets/shared/keyboard_inset_above_footer.dart';
+import 'package:handrills/widgets/shared/max_width_content.dart';
 import 'package:localization/localization.dart';
-import 'package:nrs_flutter_lib/themes.dart';
 import 'package:nrs_flutter_lib/widgets/n_keyboard_message.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,7 +23,7 @@ void main() {
       tagForUnderAgeOfConsent: TagForUnderAgeOfConsent.yes);
   MobileAds.instance.updateRequestConfiguration(requestConfiguration);
 
-  runApp(HandrillsApp());
+  runApp(const HandrillsApp());
 }
 
 Future<bool> getIsFirstTimeSetting() async {
@@ -40,10 +45,13 @@ class HandDrillsHomePage extends StatefulWidget {
 }
 
 class HandrillsApp extends StatelessWidget {
+  const HandrillsApp({super.key, this.showAds = true});
+
+  /// Off in widget tests, where the ads plugin isn't available.
+  final bool showAds;
+
   @override
   Widget build(BuildContext context) {
-    final primaryColor = Colors.pink;
-
     return MaterialApp(
         debugShowCheckedModeBanner: false,
         title: APP_NAME,
@@ -57,31 +65,31 @@ class HandrillsApp extends StatelessWidget {
           const Locale('en', 'US'),
           const Locale('es', 'MX'),
         ],
-        theme: ThemeData(
-          brightness: Brightness.light,
-          primarySwatch: primaryColor,
-          textTheme: nrsTextTheme,
-          appBarTheme: nrsAppBarThemeLight,
-        ),
-        darkTheme: ThemeData(
-            brightness: Brightness.dark,
-            colorScheme: ColorScheme.dark(
-              primary: primaryColor,
-              onPrimary: Colors.white,
-            ),
-            appBarTheme: nrsAppBarThemeDark,
-            textTheme: nrsTextTheme,
-            switchTheme: SwitchThemeData(
-                thumbColor: MaterialStateProperty.resolveWith((states) =>
-                    states.contains(MaterialState.selected)
-                        ? primaryColor
-                        : null),
-                trackColor: MaterialStateProperty.resolveWith((states) =>
-                    states.contains(MaterialState.selected)
-                        ? primaryColor.withOpacity(0.4)
-                        : null))),
+        theme: handrillsLightTheme,
+        darkTheme: handrillsDarkTheme,
         themeMode: ThemeMode.system,
-        home: HandDrillsHomePage());
+        home: HandDrillsHomePage(),
+        builder: (context, child) {
+          return ColoredBox(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            child: MaxWidthContent(
+              child: Column(
+                children: [
+                  Expanded(
+                    child: KeyboardInsetAboveFooter(
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
+                  if (showAds)
+                    const SafeArea(
+                      top: false,
+                      child: AdCard(),
+                    ),
+                ],
+              ),
+            ),
+          );
+        });
   }
 }
 

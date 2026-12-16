@@ -1,82 +1,185 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:handrills/hd_helpers.dart';
+import 'package:handrills/lang_data/numbers.dart';
 import 'package:handrills/state/enums.dart';
 import 'package:handrills/state/exercise_nav_notifier.dart';
-import 'package:handrills/state/susja/age/age_notifier.dart';
-import 'package:handrills/widgets/shared/ad_card.dart';
-import 'package:handrills/widgets/shared/home_button_wrapper.dart';
-import 'package:handrills/widgets/shared/nav_header_wrapper.dart';
+import 'package:handrills/state/susja/age/age_exercise_state.dart';
+import 'package:handrills/widgets/shared/hd_chart_button.dart';
+import 'package:handrills/widgets/shared/hd_coach_bubble.dart';
+import 'package:handrills/widgets/shared/hd_coach_tip_sheet.dart';
+import 'package:handrills/widgets/shared/hd_exercise_header.dart';
+import 'package:handrills/widgets/shared/hd_exercise_reward_sheet.dart';
+import 'package:handrills/widgets/shared/hd_hero_card.dart';
+import 'package:handrills/widgets/shared/hd_session_progress.dart';
+import 'package:handrills/widgets/susja_exercise/age/age_balloons.dart';
 import 'package:handrills/widgets/susja_exercise/age/age_exercise_state_area.dart';
 import 'package:handrills/widgets/susja_exercise/number_chart.dart';
-import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
 import 'package:provider/provider.dart';
 
 class AgeExercise extends StatelessWidget {
+  const AgeExercise({super.key});
+
   @override
   Widget build(BuildContext context) {
-    Widget getContent(BuildContext context) {
-      return ChangeNotifierProvider<ExerciseNavNotifier>(
-        create: (context) =>
-            ExerciseNavNotifier(exerciseType: ExerciseType.Age),
-        child: Consumer<ExerciseNavNotifier>(
-          builder: (context, navNotifier, child) {
-            var s = navNotifier.getActive();
-            return Padding(
-              padding: EdgeInsets.all(24),
-              child: Column(
-                children: [
-                  NavHeaderWrapper(navNotifier: navNotifier),
-                  Text('몇 살이에요?', style: TextStyle(fontSize: 20)),
-                  Text(s.age.toString(), style: TextStyle(fontSize: 24)),
-                  ChangeNotifierProvider<AgeNotifier>(
-                    create: (context) => AgeNotifier(navNotifier.getActive),
-                    child: Consumer<AgeNotifier>(
-                      builder: (context, ageNotifier, child) {
-                        var s = ageNotifier.getStateItem();
-                        return AgeExerciseStateArea(state: s);
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-      );
-    }
-
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        appBar: Nrs.NrsAppBar(title: HD.t('numbers'), context: context),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              getContent(context),
-              AdCard(),
-            ],
-          ),
-        ),
-        persistentFooterButtons: [
-          NFooterMenu(buttons: [
-            HomeButtonWrapper(),
-            NFooterButton(
-              text: HD.t('numberChart'),
-              icon: Icons.list,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => NumberChart()),
+      child: ChangeNotifierProvider<ExerciseNavNotifier>(
+        create: (_) => ExerciseNavNotifier(exerciseType: ExerciseType.Age),
+        child: Scaffold(
+          body: SafeArea(
+            child: Consumer<ExerciseNavNotifier>(
+              builder: (context, nav, child) {
+                final AgeExerciseState state = nav.getActive();
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                  child: Column(
+                    children: [
+                      HdExerciseHeader(
+                        title: HD.t('age'),
+                        current: nav.currentIndex + 1,
+                        total: nav.itemCount,
+                      ),
+                      const SizedBox(height: 12),
+                      HdSessionProgress(
+                        currentIndex: nav.currentIndex,
+                        total: nav.itemCount,
+                        segmentKeyPrefix: 'age-progress',
+                      ),
+                      const SizedBox(height: 18),
+                      HdCoachBubble(
+                        text: '몇 살이에요?',
+                        onInfo: () => _showCoachTip(context),
+                      ),
+                      const SizedBox(height: 14),
+                      _buildHero(context, state.age),
+                      const SizedBox(height: 16),
+                      AgeExerciseStateArea(
+                        key: ValueKey('age-state-${nav.currentIndex}'),
+                        state: state,
+                        canGoPrevious: nav.currentIndex > 0,
+                        isLast: nav.isLast,
+                        onPrevious: () {
+                          FocusManager.instance.primaryFocus?.unfocus();
+                          nav.setPrevious();
+                        },
+                        onNext: () => _goNext(context, nav, state),
+                        onAnswerChanged: (_) =>
+                            unawaited(_checkCompletion(context, nav, state)),
+                      ),
+                    ],
+                  ),
                 );
               },
             ),
-          ])
-        ],
+          ),
+          persistentFooterAlignment: AlignmentDirectional.center,
+          // The chart gives the input room while the keyboard is open.
+          persistentFooterButtons: MediaQuery.viewInsetsOf(context).bottom > 0
+              ? null
+              : [
+                  HdChartButton(
+                    text: HD.t('numberChart'),
+                    chart: (_) => NumberChart(),
+                  ),
+                ],
+        ),
       ),
     );
+  }
+
+  void _showCoachTip(BuildContext context) {
+    showHdCoachTipSheet(
+      context: context,
+      title: HD.t('age'),
+      description: HD.t('ageDesc'),
+      examplesTitle: HD.t('nativeNumbers'),
+      examples: [
+        for (final number in nativeNumberBank)
+          if (number.digit >= 1 && number.digit <= 3)
+            CCoachTipExample(
+              number: '${number.digit}',
+              reading: '${number.alternate} 살',
+            ),
+      ],
+    );
+  }
+
+  Widget _buildHero(BuildContext context, int age) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return HdHeroCard(
+      key: const ValueKey('age-balloons-hero'),
+      child: SizedBox(
+        height: 302,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              height: 190,
+              child: AgeBalloons(age: age),
+            ),
+            Text(
+              '$age살',
+              style: theme.textTheme.displaySmall?.copyWith(
+                color: colors.onInverseSurface,
+                fontWeight: FontWeight.w900,
+                height: 1,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              HD.t('write_age_in_hangul'),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: colors.onInverseSurface,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _goNext(
+    BuildContext context,
+    ExerciseNavNotifier nav,
+    AgeExerciseState state,
+  ) {
+    state.attempt.leaveQuestion([state.answerField]);
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (nav.isLast) {
+      Navigator.of(context).maybePop();
+    } else {
+      nav.setNext();
+    }
+  }
+
+  Future<void> _checkCompletion(
+    BuildContext context,
+    ExerciseNavNotifier nav,
+    AgeExerciseState state,
+  ) async {
+    if (!state.isCorrect || state.attempt.completionHandled) return;
+    state.attempt.completionHandled = true;
+    await Future<void>.value();
+    if (!context.mounted || !identical(nav.getActive(), state)) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    final shouldContinue = await showHdExerciseRewardSheet(
+      context: context,
+      message: HD.t(switch (state.attempt.outcome) {
+        CAttemptOutcome.hinted => 'age_hint_used_message',
+        CAttemptOutcome.corrected => 'age_corrected_message',
+        CAttemptOutcome.perfect => 'age_correct_message',
+      }),
+      actionLabel: HD.t(nav.isLast ? 'finish_session' : 'next'),
+      usedHint: state.attempt.usedHint,
+    );
+    if (shouldContinue == true && context.mounted) {
+      _goNext(context, nav, state);
+    }
   }
 }

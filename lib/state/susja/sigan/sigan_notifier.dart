@@ -1,6 +1,4 @@
-import 'dart:async';
-
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 class SiganNotifier extends ChangeNotifier {
   late Function() _getStateItem;
@@ -11,16 +9,7 @@ class SiganNotifier extends ChangeNotifier {
 
   void clearInput() {
     _getStateItem().clear();
-    debouncedNotifyListeners();
-  }
-
-  debouncedNotifyListeners() {
-    _debounce.cancel();
-
-    _debounce = Timer(
-      const Duration(milliseconds: DEBOUNCE_TIME),
-      () => notifyListeners(),
-    );
+    notifyListeners();
   }
 
   getStateItem() {

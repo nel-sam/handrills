@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:handrills/constants.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/state/susja/count/count_exercise_state.dart';

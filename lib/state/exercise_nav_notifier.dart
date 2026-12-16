@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:handrills/lang_data/dongsa.dart';
-import 'package:handrills/state/comic/comic_generator.dart';
 import 'package:handrills/state/dongsa/dongs_generator.dart';
 import 'package:handrills/state/enums.dart';
 import 'package:handrills/state/susja/age/age_generator.dart';
@@ -43,10 +42,6 @@ class ExerciseNavNotifier extends ChangeNotifier {
         this._maxIndex = SiganGenerator.getMaxIndex();
         this.createExercise = SiganGenerator.createExercise;
         break;
-      case ExerciseType.Comic:
-        this._maxIndex = ComicsGenerator.getMaxIndex();
-        this.createExercise = ComicsGenerator.createExercise;
-        break;
     }
 
     this._states.add(this.createExercise(this._activeIndex));
@@ -69,6 +64,12 @@ class ExerciseNavNotifier extends ChangeNotifier {
   getActive() {
     return _states[_activeIndex];
   }
+
+  int get currentIndex => _activeIndex;
+
+  int get itemCount => _maxIndex + 1;
+
+  bool get isLast => _activeIndex >= _maxIndex;
 
   double getProgressPercentage() {
     return (_activeIndex / _maxIndex) * 100;

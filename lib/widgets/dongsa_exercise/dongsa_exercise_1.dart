@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/lang_data/dongsa.dart';
 import 'package:handrills/state/dongsa/dongsa_notifier.dart';
@@ -6,11 +6,9 @@ import 'package:handrills/state/enums.dart';
 import 'package:handrills/state/exercise_nav_notifier.dart';
 import 'package:handrills/widgets/dongsa_exercise/dongsa_exercise_state_area.dart';
 import 'package:handrills/widgets/dongsa_exercise/verb_chart.dart';
-import 'package:handrills/widgets/shared/ad_card.dart';
+import 'package:handrills/widgets/shared/hd_chart_button.dart';
 import 'package:handrills/widgets/shared/nav_header_wrapper.dart';
 import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
 import 'package:provider/provider.dart';
 
 class DongsaExerciseLevel1 extends StatelessWidget {
@@ -65,32 +63,22 @@ class DongsaExerciseLevel1 extends StatelessWidget {
                         },
                       ),
                     ),
-                    AdCard(),
                   ],
                 ),
               ),
             ],
           ),
         ),
-        persistentFooterButtons: [
-          NFooterMenu(
-            buttons: [
-              NFooterButton(
-                text: HD.t('verbChart'),
-                icon: Icons.list,
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          VerbChart(dongsa: nav.getActive().dongsa),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-        ],
+        persistentFooterAlignment: AlignmentDirectional.center,
+        // The chart gives the input room while the keyboard is open.
+        persistentFooterButtons: MediaQuery.viewInsetsOf(context).bottom > 0
+            ? null
+            : [
+                HdChartButton(
+                  text: HD.t('verbChart'),
+                  chart: (_) => VerbChart(dongsa: nav.getActive().dongsa),
+                ),
+              ],
       ),
     );
   }

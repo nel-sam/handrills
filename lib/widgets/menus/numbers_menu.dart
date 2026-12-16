@@ -1,7 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:handrills/hd_helpers.dart';
-import 'package:handrills/widgets/shared/ad_card.dart';
-import 'package:handrills/widgets/shared/hd_footer_menu.dart';
 import 'package:handrills/widgets/susja_exercise/age/age_exercise.dart';
 import 'package:handrills/widgets/susja_exercise/counting.dart/counting_exercise.dart';
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/sigan_exercise.dart';
@@ -21,7 +19,6 @@ class NumbersMenu extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              const AdCard(),
               NMenuHeader(
                   icon: Icons.widgets_outlined,
                   transLabel: HD.t('numbers'),
@@ -49,7 +46,6 @@ class NumbersMenu extends StatelessWidget {
           ),
         ),
       ),
-      persistentFooterButtons: [HDMenuFooter(activeIndex: 1)],
     );
   }
 }

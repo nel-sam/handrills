@@ -3,5 +3,4 @@ enum ExerciseType {
   Count,
   Age,
   Sigan,
-  Comic,
 }

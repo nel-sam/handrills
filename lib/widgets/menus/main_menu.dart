@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:handrills/constants.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/state/enums.dart';
-import 'package:handrills/widgets/comic_exercise/comic_exercise.dart';
 import 'package:handrills/widgets/menus/numbers_menu.dart';
 import 'package:handrills/widgets/shared/settings_screen.dart';
 import 'package:nrs_flutter_lib/widgets/n_hero_banner.dart';
@@ -33,11 +32,6 @@ class MainMenu extends StatelessWidget {
                         SettingsScreen(exerciseType: ExerciseType.Dongsa),
                     label: HD.t('verbs'),
                     transLabel: '동사',
-                  ),
-                  NMenuButton(
-                    destination: ComicExercise(),
-                    label: HD.t('comics'),
-                    transLabel: '만화',
                   ),
                 ],
               ),

@@ -1,17 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/state/enums.dart';
 import 'package:handrills/state/exercise_nav_notifier.dart';
 import 'package:handrills/state/susja/sigan/sigan_notifier.dart';
-import 'package:handrills/widgets/shared/ad_card.dart';
-import 'package:handrills/widgets/shared/home_button_wrapper.dart';
+import 'package:handrills/widgets/shared/hd_chart_button.dart';
 import 'package:handrills/widgets/shared/nav_header_wrapper.dart';
 import 'package:handrills/widgets/susja_exercise/number_chart.dart';
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/clock.dart';
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/sigan_exercise_state_area.dart';
 import 'package:nrs_flutter_lib/nrs_flutter_lib.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_button.dart';
-import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
 import 'package:nrs_flutter_lib/widgets/n_info_button.dart';
 import 'package:provider/provider.dart';
 
@@ -30,25 +27,19 @@ class SiganExercise extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               getContent(context),
-              AdCard(),
             ],
           ),
         ),
-        persistentFooterButtons: [
-          NFooterMenu(buttons: [
-            HomeButtonWrapper(),
-            NFooterButton(
-              text: HD.t('numberChart'),
-              icon: Icons.list,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => NumberChart()),
-                );
-              },
-            ),
-          ])
-        ],
+        persistentFooterAlignment: AlignmentDirectional.center,
+        // The chart gives the input room while the keyboard is open.
+        persistentFooterButtons: MediaQuery.viewInsetsOf(context).bottom > 0
+            ? null
+            : [
+                HdChartButton(
+                  text: HD.t('numberChart'),
+                  chart: (_) => NumberChart(),
+                ),
+              ],
       ),
     );
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/lang_data/dongsa.dart';
 import 'package:handrills/state/enums.dart';
@@ -39,13 +39,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget allSettings(ExerciseType exerciseType) {
-    Widget settings = ListView();
-    switch (exerciseType) {
-      case ExerciseType.Dongsa:
-        settings = dongsaSettings();
-        break;
-    }
-    return settings;
+    return switch (exerciseType) {
+      ExerciseType.Dongsa => dongsaSettings(),
+      _ => ListView(),
+    };
   }
 
   void loadSettings() async {

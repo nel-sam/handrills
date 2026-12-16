@@ -1,30 +1,65 @@
-import 'package:flutter/material.dart';
+import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/state/susja/age/age_exercise_state.dart';
-import 'package:handrills/widgets/shared/hd_free_form_entry_wrapper.dart';
-import 'package:nrs_flutter_lib/widgets/n_free_form_entry.dart';
+import 'package:handrills/widgets/shared/exercise_actions.dart';
+import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 
 class AgeExerciseStateArea extends StatefulWidget {
   final AgeExerciseState state;
+  final bool canGoPrevious;
+  final bool isLast;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final ValueChanged<String> onAnswerChanged;
 
-  const AgeExerciseStateArea({Key? key, required this.state}) : super(key: key);
+  const AgeExerciseStateArea({
+    super.key,
+    required this.state,
+    required this.canGoPrevious,
+    required this.isLast,
+    required this.onPrevious,
+    required this.onNext,
+    required this.onAnswerChanged,
+  });
 
   @override
   State<AgeExerciseStateArea> createState() => _AgeExerciseStateAreaState();
 }
 
 class _AgeExerciseStateAreaState extends State<AgeExerciseStateArea> {
+  final _inputKey = GlobalKey<CUniversalTextInputState>();
+
   @override
   Widget build(BuildContext context) {
-    return HdFreeFormEntryWrapper(
-      widthType: NFreeFormWidths.half,
-      onChanged: (String newValue) {
-        widget.state.updateAge(newValue);
-      },
-      initialValue: widget.state.userInput,
-      correctValues: widget.state.correctAnswers,
-      onCorrect: () {
-        setState(() {});
-      },
+    return Column(
+      children: [
+        HdUniversalTextInputWrapper(
+          key: const ValueKey('age-answer-entry'),
+          attempt: widget.state.attempt,
+          inputKey: _inputKey,
+          fieldKey: AgeExerciseState.answerKey,
+          value: widget.state.userInput,
+          correctValues: widget.state.correctAnswers,
+          onChanged: (value) {
+            widget.state.updateAge(value);
+            widget.onAnswerChanged(value);
+            setState(() {});
+          },
+          onHintUsed: () => setState(() {}),
+          onCorrect: () => setState(() {}),
+          scrollPadding: HdUniversalTextInputWrapper.revealActionsBelow,
+        ),
+        const SizedBox(height: 18),
+        ExerciseActions(
+          onPrevious: widget.canGoPrevious ? widget.onPrevious : null,
+          onHint: widget.state.attempt.completionHandled
+              ? null
+              : () => _inputKey.currentState?.giveHint(),
+          onNext: widget.onNext,
+          nextLabel: HD.t(widget.isLast ? 'finish_session' : 'next'),
+        ),
+      ],
     );
   }
 }

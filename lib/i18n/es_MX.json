@@ -52,10 +52,6 @@
   "continue": "Continuar",
   "negative": "Negativo",
   "negativePast": "Negativo del pasado",
-  "happy_birthday": "Feliz Cumpleaños",
-  "kimbap_is_really_delicious": "El kimbap es muy delicioso",
-  
-  "comics": "Comics",
   "yeolda ": "Abrir",
   "dadda": "Cerrar",
   "sijakhada": "Empezar",
@@ -75,5 +71,18 @@
   "translation": "Traducción",
   "clearall": "Deseleccionar todos",
   "selectedverbs": "Verbos seleccionados",
-  "select": "Selecciona los"
+  "select": "Selecciona los",
+  "hint": "Toca para revelar la siguiente parte de la respuesta",
+  "hint_label": "Pista",
+  "finish_session": "Terminar sesión",
+  "nice": "¡Bien hecho!",
+  "information": "Información",
+  "coach_tip": "Consejo del coach",
+  "seeNumberChart": "Ver la tabla de números",
+  "gotIt": "Entendido",
+  "write_age_in_hangul": "Escribe la edad en hangul",
+  "ageDesc": "Escribe la edad con un número nativo coreano seguido de 살. 1, 2, 3, 4 y 20 usan su forma corta: 한 살, 두 살, 세 살, 네 살, 스무 살.",
+  "age_correct_message": "¡Acertaste la edad! Sigue practicando.",
+  "age_hint_used_message": "Completaste la edad con una pista.",
+  "age_corrected_message": "Corregiste la edad y completaste el ejercicio."
 }

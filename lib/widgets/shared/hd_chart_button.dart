@@ -1,0 +1,27 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/cute/c_chart_button.dart';
+
+/// [CChartButton] opening [chart] on top of the current screen.
+class HdChartButton extends StatelessWidget {
+  const HdChartButton({
+    super.key,
+    required this.text,
+    required this.chart,
+  });
+
+  final String text;
+
+  /// Builds the chart page when the button is pressed, so it can read the
+  /// exercise's current state at that moment.
+  final WidgetBuilder chart;
+
+  @override
+  Widget build(BuildContext context) {
+    return CChartButton(
+      text: text,
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: chart),
+      ),
+    );
+  }
+}

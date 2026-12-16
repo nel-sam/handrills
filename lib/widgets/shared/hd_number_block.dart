@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HDNumberBlock extends StatelessWidget {
   final int digit;
@@ -27,31 +27,35 @@ class HDNumberBlock extends StatelessWidget {
             ),
           ),
           onPressed: () {},
-          child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  digit.toString(),
-                  style: TextStyle(
-                    fontSize: 18,
+          // Shrinks the text instead of overflowing a small grid cell.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    digit.toString(),
+                    style: TextStyle(
+                      fontSize: 18,
+                    ),
                   ),
-                ),
-                Text(
-                  numberList[0],
-                  style: TextStyle(
-                    fontSize: 18,
+                  Text(
+                    numberList[0],
+                    style: TextStyle(
+                      fontSize: 18,
+                    ),
                   ),
-                ),
-                numberList[1] != '' && numberList[0] != numberList[1]
-                    ? Text(
-                        numberList[1],
-                        style: TextStyle(
-                          fontSize: 18,
-                        ),
-                      )
-                    : Container(),
-              ]),
+                  numberList[1] != '' && numberList[0] != numberList[1]
+                      ? Text(
+                          numberList[1],
+                          style: TextStyle(
+                            fontSize: 18,
+                          ),
+                        )
+                      : Container(),
+                ]),
+          ),
         ),
       ),
     );

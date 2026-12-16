@@ -1,29 +1,94 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility that Flutter provides. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:handrills/hd_themes.dart';
 import 'package:handrills/main.dart';
+import 'package:handrills/widgets/menus/main_menu.dart';
+import 'package:handrills/widgets/shared/ad_card.dart';
+import 'package:handrills/widgets/shared/hd_chart_button.dart';
+import 'package:handrills/widgets/susja_exercise/age/age_exercise.dart';
+import 'package:handrills/widgets/susja_exercise/number_chart.dart';
+import 'package:localization/localization.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
+import 'package:nrs_flutter_lib/widgets/n_home_button.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Widget _exerciseApp(Widget home) => MaterialApp(
+      theme: handrillsLightTheme,
+      localizationsDelegates: [
+        MapLocalization.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('en', 'US')],
+      home: home,
+    );
+
+/// The app itself uses [LocalJsonLocalization], whose asset load needs real
+/// time to finish.
+Future<void> _pumpApp(WidgetTester tester, HandrillsApp app) async {
+  await tester.runAsync(() async {
+    await tester.pumpWidget(app);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  });
+  await tester.pumpAndSettle();
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(HandrillsApp());
+  setUp(() {
+    SharedPreferences.setMockInitialValues({'isFirstTime': false});
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('shows the main menu with no ad when ads are off',
+      (tester) async {
+    await _pumpApp(tester, const HandrillsApp(showAds: false));
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    expect(find.byType(MainMenu), findsOneWidget);
+    expect(find.byType(AdCard), findsNothing);
+  });
+
+  testWidgets('shows the ad once, below the screen', (tester) async {
+    // On desktop the ad doesn't load, so no ads plugin is needed.
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await _pumpApp(tester, const HandrillsApp());
+
+    expect(find.byType(AdCard), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byType(AdCard)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.byType(MainMenu)).dy),
+    );
+  });
+
+  testWidgets('exercise shows a chart button and no footer menu',
+      (tester) async {
+    // The balloons animate forever, so pumpAndSettle would never return.
+    await tester.pumpWidget(_exerciseApp(const AgeExercise()));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(HdChartButton), findsOneWidget);
+    expect(find.byType(NFooterMenu), findsNothing);
+    expect(find.byType(NHomeButton), findsNothing);
+    expect(find.byType(AdCard), findsNothing);
+
+    await tester.tap(find.byType(HdChartButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(NumberChart), findsOneWidget);
+  });
+
+  testWidgets('exercise hides the chart button while the keyboard is open',
+      (tester) async {
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+
+    // The balloons animate forever, so pumpAndSettle would never return.
+    await tester.pumpWidget(_exerciseApp(const AgeExercise()));
+    await tester.pump();
+
+    expect(find.byType(HdChartButton), findsNothing);
+    // Lets the nav notifier's debounce timer run out.
+    await tester.pump(const Duration(milliseconds: 500));
   });
 }
