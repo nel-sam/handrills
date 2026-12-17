@@ -106,10 +106,18 @@ void main() {
         (tester) async {
       final store = await pumpExercise(tester);
 
-      await tester.enterText(find.byType(TextField), expectedAnswer(tester));
+      final answer = expectedAnswer(tester);
+      await tester.enterText(find.byType(TextField), answer);
       await tester.pumpAndSettle();
 
       expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('reward-answers')),
+          matching: find.text(answer),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('You got it right. Keep counting!'), findsOneWidget);
       expect(store.answerCount(CountCategory.days), 1);
     });

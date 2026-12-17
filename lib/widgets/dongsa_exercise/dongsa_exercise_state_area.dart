@@ -13,6 +13,7 @@ import 'package:handrills/widgets/shared/hd_hero_card.dart';
 import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
 import 'package:nrs_flutter_lib/cute/c_mastery_dashes.dart';
 import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -262,6 +263,14 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
       message: message,
       actionLabel: HD.t(widget.isLastVerb ? 'finish_session' : 'next_verb'),
       usedHint: attempt.usedHint,
+      answers: [
+        for (final form in _forms)
+          CRewardAnswer(
+            label: '${HD.t(form.isPositive ? 'positive' : 'negative')} '
+                '${HD.t(form.tenseKey)}',
+            answer: form.answer,
+          ),
+      ],
     );
     if (shouldContinue == true && mounted) widget.onNextVerb();
   }

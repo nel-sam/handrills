@@ -16,6 +16,7 @@ import 'package:handrills/widgets/susja_exercise/sigan_exercise/clock.dart';
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/sigan_exercise_state_area.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
 import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
 import 'package:provider/provider.dart';
 
@@ -146,6 +147,11 @@ class SiganExercise extends StatelessWidget {
       }),
       actionLabel: HD.t(nav.isLast ? 'finish_session' : 'next'),
       usedHint: attempt.usedHint,
+      answers: [
+        CRewardAnswer(label: HD.t('hour'), answer: state.correctHours.first),
+        CRewardAnswer(label: HD.t('minute'), answer: state.correctMins.first),
+        CRewardAnswer(label: HD.t('second'), answer: state.correctSecs.first),
+      ],
     );
     if (shouldContinue == true && context.mounted) {
       _goNext(context, nav, state);

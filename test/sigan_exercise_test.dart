@@ -112,6 +112,19 @@ void main() {
 
     expect(find.byType(CExerciseRewardSheet), findsOneWidget);
     expect(find.text('You wrote the time correctly!'), findsOneWidget);
+    for (final answer in [
+      state.correctHours.first,
+      state.correctMins.first,
+      state.correctSecs.first,
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('reward-answers')),
+          matching: find.text(answer),
+        ),
+        findsWidgets,
+      );
+    }
     expect(state.attempt.completionHandled, isTrue);
   });
 

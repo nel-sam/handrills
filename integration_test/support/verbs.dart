@@ -4,19 +4,19 @@ import 'package:handrills/lang_data/dongsa_forms.dart';
 import 'package:handrills/state/dongsa/dongsa_exercise_state.dart';
 import 'package:handrills/widgets/dongsa_exercise/dongsa_answer_cell.dart';
 import 'package:handrills/widgets/dongsa_exercise/dongsa_exercise_state_area.dart';
-import 'package:handrills/widgets/menus/cards/hero_menu_card.dart';
+import 'package:handrills/widgets/menus/cards/square_menu_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'answer_input.dart';
 import 'app.dart';
 
-/// Starts the app and opens the verb menu from the main menu's hero card.
+/// Starts the app and opens the verb menu from the main menu's Verbs card.
 Future<void> openVerbMenu(WidgetTester tester,
     {bool smallPhone = false}) async {
   await startApp(tester, smallPhone: smallPhone);
   await tapAndSettle(
     tester,
-    find.widgetWithText(HeroMenuCard, HD.t('verbs')),
+    find.widgetWithText(SquareMenuCard, HD.t('verbs')),
   );
 }
 

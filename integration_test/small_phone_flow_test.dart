@@ -146,6 +146,6 @@ Future<void> _openNumbersMenu(WidgetTester tester) async {
   await startApp(tester, smallPhone: true);
   await tapAndSettle(
     tester,
-    find.widgetWithText(WideMenuCard, HD.t('numbersExercise')),
+    find.widgetWithText(SquareMenuCard, HD.t('numbersExercise')),
   );
 }

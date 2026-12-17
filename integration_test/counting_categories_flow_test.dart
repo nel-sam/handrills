@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/state/susja/count/count_category.dart';
 import 'package:handrills/state/susja/count/count_exercise_state.dart';
+import 'package:handrills/widgets/menus/cards/square_menu_card.dart';
 import 'package:handrills/widgets/menus/cards/wide_menu_card.dart';
 import 'package:handrills/widgets/menus/counting_categories/counting_categories_menu.dart';
 import 'package:handrills/widgets/menus/counting_categories/counting_category_tile.dart';
@@ -104,7 +105,7 @@ Future<void> _openCategories(WidgetTester tester) async {
   await startApp(tester);
   await tapAndSettle(
     tester,
-    find.widgetWithText(WideMenuCard, HD.t('numbersExercise')),
+    find.widgetWithText(SquareMenuCard, HD.t('numbersExercise')),
   );
   await tapAndSettle(
     tester,

@@ -17,6 +17,7 @@ import 'package:handrills/widgets/susja_exercise/age/age_exercise_state_area.dar
 import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
 import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
 import 'package:provider/provider.dart';
 
@@ -177,6 +178,12 @@ class AgeExercise extends StatelessWidget {
       }),
       actionLabel: HD.t(nav.isLast ? 'finish_session' : 'next'),
       usedHint: state.attempt.usedHint,
+      answers: [
+        CRewardAnswer(
+          label: '${state.age}',
+          answer: state.correctAnswers.first,
+        ),
+      ],
     );
     if (shouldContinue == true && context.mounted) {
       _goNext(context, nav, state);

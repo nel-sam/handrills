@@ -80,6 +80,15 @@ void main() {
       find.text('You got the age right. Keep practicing!'),
       findsOneWidget,
     );
+    // The answer stays readable on the sheet.
+    final state = activeState(tester);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('reward-answers')),
+        matching: find.text(state.correctAnswers.first),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('accepts the age without a space before 살', (tester) async {

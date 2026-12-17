@@ -1,12 +1,193 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 
-// TODO: Build the quoting (indirect speech, -다고/-냐고/-라고/-자고) exercise.
-// Not linked from any menu yet.
-class QuotingExercise extends StatelessWidget {
-  const QuotingExercise({Key? key}) : super(key: key);
+import 'package:handrills/hd_helpers.dart';
+import 'package:handrills/lang_data/quoting/quoting_forms.dart';
+import 'package:handrills/lang_data/quoting/quoting_scenes.dart';
+import 'package:handrills/state/quoting/quoting_exercise_state.dart';
+import 'package:handrills/state/quoting/quoting_scene_picker.dart';
+import 'package:handrills/state/quoting/quoting_session.dart';
+import 'package:handrills/state/quoting/quoting_study_store.dart';
+import 'package:handrills/widgets/quoting_exercise/quoting_exercise_state_area.dart';
+import 'package:handrills/widgets/shared/exercise_header_toggle.dart';
+import 'package:handrills/widgets/shared/hd_exercise_header.dart';
+import 'package:handrills/widgets/shared/hd_exercise_reward_sheet.dart';
+import 'package:handrills/widgets/shared/hd_session_progress.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
+
+/// A quoting session: each question is a scene where someone says something,
+/// and the learner reports it with -다고, -냐고, -라고 or -자고.
+class QuotingExercise extends StatefulWidget {
+  const QuotingExercise({super.key, required this.store, this.picker});
+
+  /// Receives each question's result for its combination's % correct.
+  final QuotingStudyStore store;
+
+  /// Picks from every scene, weighted by [store], when not given.
+  final QuotingScenePicker? picker;
+
+  static const itemCount = 10;
+
+  @override
+  State<QuotingExercise> createState() => _QuotingExerciseState();
+}
+
+class _QuotingExerciseState extends State<QuotingExercise> {
+  late final QuotingSession _session = QuotingSession(
+    itemCount: QuotingExercise.itemCount,
+    picker: widget.picker ??
+        QuotingScenePicker(
+          scenes: quotingScenes,
+          percentCorrect: widget.store.percentCorrect,
+        ),
+  );
+
+  @override
+  void dispose() {
+    _session.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container();
+    return GestureDetector(
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+      child: Scaffold(
+        body: SafeArea(
+          child: ListenableBuilder(
+            listenable: Listenable.merge([_session, widget.store]),
+            builder: (context, child) => SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              child: Column(
+                children: [
+                  HdExerciseHeader(
+                    title: HD.t('quotingExercise'),
+                    current: _session.currentIndex + 1,
+                    total: _session.itemCount,
+                    trailing: [
+                      ExerciseHeaderToggle(
+                        key: const ValueKey('quoting-translation-toggle'),
+                        label: 'EN',
+                        tooltip: HD.t('translation'),
+                        isSelected: widget.store.showTranslations,
+                        onPressed: _toggleTranslations,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  HdSessionProgress(
+                    currentIndex: _session.currentIndex,
+                    total: _session.itemCount,
+                    segmentKeyPrefix: 'quoting-progress',
+                  ),
+                  const SizedBox(height: 18),
+                  QuotingExerciseStateArea(
+                    key: ValueKey('quoting-state-${_session.currentIndex}'),
+                    state: _session.activeState,
+                    showTranslations: widget.store.showTranslations,
+                    canGoPrevious: _session.canGoPrevious,
+                    isLast: _session.isLast,
+                    onPrevious: () => _changeQuestion(_session.setPrevious),
+                    onNext: _goNext,
+                    onAnswerChanged: _onAnswerChanged,
+                    onHintUsed: () => setState(() {}),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _toggleTranslations() async {
+    try {
+      await widget.store.setShowTranslations(!widget.store.showTranslations);
+    } on Exception {
+      _showSaveError();
+    }
+  }
+
+  void _onAnswerChanged(String value) {
+    _session.updateAnswer(value);
+    final state = _session.activeState;
+    if (state.isCorrect && !state.attempt.completionHandled) {
+      unawaited(_showCompletionReward());
+    }
+  }
+
+  Future<void> _showCompletionReward() async {
+    final state = _session.activeState;
+    // Marked synchronously so repeated onChanged calls can't open a second
+    // sheet, and the sheet opens before the user can navigate away.
+    _session.markCompleted();
+    _recordResult(state, correct: state.attempt.countsTowardMastery);
+
+    // Let the input finish handling the change before the sheet takes focus.
+    await Future<void>.value();
+    if (!mounted || _session.activeState != state) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    final shouldContinue = await showHdExerciseRewardSheet(
+      context: context,
+      message: HD.t(switch (state.attempt.outcome) {
+        CAttemptOutcome.hinted => 'quoting_hint_used_message',
+        CAttemptOutcome.corrected => 'quoting_corrected_message',
+        CAttemptOutcome.perfect => 'quoting_correct_message',
+      }),
+      actionLabel: HD.t(_session.isLast ? 'finish_session' : 'next'),
+      usedHint: state.attempt.usedHint,
+      answers: [
+        CRewardAnswer(
+          answer: '${state.scene.before} ${state.scene.answer} '
+              '${state.scene.after}.',
+        ),
+      ],
+    );
+    if (shouldContinue == true && mounted) _goNext();
+  }
+
+  void _goNext() {
+    _recordIfUnfinished(_session.activeState);
+    if (_session.isLast) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      Navigator.of(context).maybePop();
+      return;
+    }
+    _changeQuestion(_session.setNext);
+  }
+
+  void _changeQuestion(VoidCallback changeQuestion) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    changeQuestion();
+  }
+
+  /// Moving on with Next without finishing a question counts as incorrect.
+  void _recordIfUnfinished(QuotingExerciseState state) {
+    if (!state.attempt.completionHandled) _recordResult(state, correct: false);
+  }
+
+  /// Each question counts once toward its combination's % correct.
+  void _recordResult(QuotingExerciseState state, {required bool correct}) {
+    if (state.resultRecorded) return;
+    state.resultRecorded = true;
+    unawaited(_saveResult(state.scene.combo, correct: correct));
+  }
+
+  Future<void> _saveResult(QuoteCombo combo, {required bool correct}) async {
+    try {
+      await widget.store.recordResult(combo, correct: correct);
+    } on Exception {
+      _showSaveError();
+    }
+  }
+
+  void _showSaveError() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(HD.t('quoting_progress_error'))),
+    );
   }
 }

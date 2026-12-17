@@ -13,6 +13,7 @@ import 'package:handrills/widgets/susja_exercise/counting.dart/counting_exercise
 import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
 
 class CountingExercise extends StatefulWidget {
   const CountingExercise({
@@ -127,6 +128,12 @@ class _CountingExerciseState extends State<CountingExercise> {
       }),
       actionLabel: HD.t(_session.isLast ? 'finish_session' : 'next'),
       usedHint: state.attempt.usedHint,
+      answers: [
+        CRewardAnswer(
+          label: '${state.count} ${state.category.counter}',
+          answer: state.correctAnswers.first,
+        ),
+      ],
     );
     if (shouldContinue == true && mounted) _goNext();
   }

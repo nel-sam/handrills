@@ -90,6 +90,21 @@ void main() {
 
     expect(find.text('8 / 8'), findsOneWidget);
     expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    // Every form is listed on the sheet, spaced, with its label.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('reward-answers')),
+        matching: find.text('먹었어'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('reward-answers')),
+        matching: find.text('Negative Past'),
+      ),
+      findsOneWidget,
+    );
     final preferences = await SharedPreferences.getInstance();
     final counts = preferences.getString('dongsaCompletionCounts');
     expect(counts, isNotNull);

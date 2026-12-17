@@ -4,7 +4,6 @@ import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/state/exercise_nav_notifier.dart';
 import 'package:handrills/state/susja/sigan/sigan_exercise_state.dart';
 import 'package:handrills/widgets/menus/cards/square_menu_card.dart';
-import 'package:handrills/widgets/menus/cards/wide_menu_card.dart';
 import 'package:handrills/widgets/menus/numbers_menu.dart';
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/sigan_exercise.dart';
 import 'package:integration_test/integration_test.dart';
@@ -183,7 +182,7 @@ Future<void> _openSigan(WidgetTester tester) async {
   await startApp(tester);
   await tapAndSettle(
     tester,
-    find.widgetWithText(WideMenuCard, HD.t('numbersExercise')),
+    find.widgetWithText(SquareMenuCard, HD.t('numbersExercise')),
   );
   await tapAndSettle(
     tester,

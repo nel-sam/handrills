@@ -113,7 +113,7 @@ Future<void> _openNumbers(WidgetTester tester) async {
   await startApp(tester);
   await tapAndSettle(
     tester,
-    find.widgetWithText(WideMenuCard, HD.t('numbersExercise')),
+    find.widgetWithText(SquareMenuCard, HD.t('numbersExercise')),
   );
 }
 
