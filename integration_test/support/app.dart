@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:handrills/main.dart';
+import 'package:handrills/services/config_service.dart';
 import 'package:material_ui/material_ui.dart' show Size;
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'local_config_service.dart';
 
 /// Pause used between typed characters and hint taps so the color changes are
 /// visible on the simulator. Pass `--dart-define=TYPING_DELAY_MS=0` for fast
@@ -18,7 +21,11 @@ const stepDelay = Duration(
 /// With [smallPhone] the app is laid out as on the smallest supported iPhone
 /// (see [useSmallPhone]). The simulator can't display that layout, so those
 /// runs can't be watched.
-Future<void> startApp(WidgetTester tester, {bool smallPhone = false}) async {
+Future<void> startApp(
+  WidgetTester tester, {
+  bool smallPhone = false,
+  Config config = const Config(),
+}) async {
   if (smallPhone) useSmallPhone(tester);
   // The simulator opens its own keyboard when a field gets focus. Keep it out
   // of the layout; tests that need a keyboard open one with showKeyboard.
@@ -28,7 +35,9 @@ Future<void> startApp(WidgetTester tester, {bool smallPhone = false}) async {
   await preferences.clear();
   await preferences.setBool('isFirstTime', false);
 
-  await tester.pumpWidget(const HandrillsApp(showAds: false));
+  await tester.pumpWidget(
+    HandrillsApp(showAds: false, configService: LocalConfigService(config)),
+  );
   await tester.pumpAndSettle();
 }
 

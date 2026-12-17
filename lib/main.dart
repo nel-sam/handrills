@@ -6,6 +6,8 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:handrills/constants.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/hd_themes.dart';
+import 'package:handrills/services/config_service.dart';
+import 'package:handrills/state/config/config_notifier.dart';
 import 'package:handrills/widgets/keyboard_message/keyboard_message_page.dart';
 import 'package:handrills/widgets/menus/main_menu.dart';
 import 'package:handrills/widgets/shared/ad_card.dart';
@@ -13,6 +15,7 @@ import 'package:handrills/widgets/shared/keyboard_inset_above_footer.dart';
 import 'package:handrills/widgets/shared/max_width_content.dart';
 import 'package:localization/localization.dart';
 import 'package:nrs_flutter_lib/widgets/n_spinner.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -45,13 +48,27 @@ class HandDrillsHomePage extends StatefulWidget {
 }
 
 class HandrillsApp extends StatelessWidget {
-  const HandrillsApp({super.key, this.showAds = true});
+  const HandrillsApp({super.key, this.showAds = true, this.configService});
 
   /// Off in widget tests, where the ads plugin isn't available.
   final bool showAds;
 
+  /// Calls the API when not given; tests pass a local one.
+  final ConfigService? configService;
+
   @override
   Widget build(BuildContext context) {
+    // Nothing reads the config yet, so the app doesn't wait for it.
+    // TODO: Once something does, show a spinner until it's loaded, as nalelu
+    // does. The API's app service plan can take a while to wake up, which is
+    // why the request allows 15 seconds.
+    return ChangeNotifierProvider(
+      create: (_) => ConfigNotifier(configService: configService)..load(),
+      child: _buildApp(),
+    );
+  }
+
+  Widget _buildApp() {
     return MaterialApp(
         debugShowCheckedModeBanner: false,
         title: APP_NAME,

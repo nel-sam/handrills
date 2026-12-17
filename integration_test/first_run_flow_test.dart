@@ -8,6 +8,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/app.dart';
+import 'support/local_config_service.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +17,9 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     await preferences.clear();
 
-    await tester.pumpWidget(const HandrillsApp(showAds: false));
+    await tester.pumpWidget(
+      HandrillsApp(showAds: false, configService: LocalConfigService()),
+    );
     await settle(tester);
 
     expect(find.byType(KeyboardMessagePage), findsOneWidget);
@@ -31,7 +34,9 @@ void main() {
     expect(preferences.getBool('isFirstTime'), isFalse);
 
     // A later launch goes straight to the menu.
-    await tester.pumpWidget(const HandrillsApp(showAds: false));
+    await tester.pumpWidget(
+      HandrillsApp(showAds: false, configService: LocalConfigService()),
+    );
     await settle(tester);
     expect(find.byType(KeyboardMessagePage), findsNothing);
     expect(find.byType(MainMenu), findsOneWidget);

@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:handrills/hd_themes.dart';
 import 'package:handrills/main.dart';
+import 'package:handrills/services/config_service.dart';
+import 'package:handrills/state/config/config_notifier.dart';
 import 'package:handrills/widgets/menus/main_menu.dart';
 import 'package:handrills/widgets/shared/ad_card.dart';
 import 'package:handrills/widgets/shared/hd_chart_button.dart';
@@ -13,6 +17,7 @@ import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_footer_menu.dart';
 import 'package:nrs_flutter_lib/widgets/n_home_button.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _exerciseApp(Widget home) => MaterialApp(
@@ -46,6 +51,24 @@ void main() {
 
     expect(find.byType(MainMenu), findsOneWidget);
     expect(find.byType(AdCard), findsNothing);
+  });
+
+  testWidgets('provides the config without waiting for it', (tester) async {
+    final config = _PendingConfigService();
+    await _pumpApp(tester, HandrillsApp(showAds: false, configService: config));
+
+    // The menu is up while the config request is still out.
+    expect(find.byType(MainMenu), findsOneWidget);
+    final notifier = Provider.of<ConfigNotifier>(
+      tester.element(find.byType(MainMenu)),
+      listen: false,
+    );
+    expect(notifier.state.isLoaded, isFalse);
+
+    config.complete(const Config(enableAuth: true));
+    await tester.pump();
+    expect(notifier.state.isLoaded, isTrue);
+    expect(notifier.state.config.enableAuth, isTrue);
   });
 
   testWidgets('shows the ad once, below the screen', (tester) async {
@@ -91,4 +114,14 @@ void main() {
     // Lets the nav notifier's debounce timer run out.
     await tester.pump(const Duration(milliseconds: 500));
   });
+}
+
+/// A config request that stays open until [complete] is called.
+class _PendingConfigService extends ConfigService {
+  final _result = Completer<Config>();
+
+  void complete(Config config) => _result.complete(config);
+
+  @override
+  Future<Config> getConfig() => _result.future;
 }
