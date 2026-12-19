@@ -2,7 +2,7 @@ name: handrills
 description: An app for learning Korean.
 
 publish_to: 'none'
-version: 1.4.0+140 # Do not upload a new version until after December 17, 2026 at 11:18 PM
+version: 1.4.0+140
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
