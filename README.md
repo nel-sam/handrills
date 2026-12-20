@@ -6,7 +6,7 @@ This is one of the apps from my suite of Language apps; [nalelu](https://github.
 
 [Android Play store listing](https://play.google.com/store/apps/details?id=com.nrsdev.handrills&hl=en)
 
-<img src="https://github.com/nel-sam/handrills/blob/master/marketing-assets/screenshot.webp?raw=true" width="400px" />
+<img src="https://github.com/nel-sam/handrills/blob/master/store%20assets/handrills_header_3840x1646.png?raw=true" width="400px" />
 
 ## History and why I built the language apps
 
@@ -20,9 +20,10 @@ From my experience, especially at the beginning, language learning kind of has t
 
 Now that I'm back at developing the suite of apps, I have some goals for the projects
 
-1. Improved and modernized UI/UX. While I worked with a designer for the menus and navigation, the exercises themselves I created back when my sense for aesthetics and UI/UX were still unrefined. Improving the UI/UX of the drill exercises is an area I plan to focus on.
-2. Tasteful additions of AI features. The Coach feature currently in progress is part POC part possible useful feature, but in the future I see AI serving as a tool to help explain the grammar you drill in the exercises. Nothing revolutionary, nothing world-changing, but definitely something I would have appreciated when first learning the languages the apps teach.
-3. Mini-games. When I was first learning Japanese I found some online mini games that helped me learn the alphabets and vocab. I see my apps incorporating games where it makes sense.
+1. Tasteful additions of AI features. The Coach feature currently in progress is part POC part possible useful feature, but in the future I see AI serving as a tool to help explain the grammar you drill in the exercises. Nothing revolutionary, nothing world-changing, but definitely something I would have appreciated when first learning the languages the apps teach.
+2. Mini-games, especially for learning Hangul. When I was first learning Japanese I found some online mini games that helped me learn the alphabets and vocab. I see my apps incorporating games where it makes sense.
+3. Pronunciation analysis and reading fluency. The app would listen to you read long sentences in hangul that get progressively more difficult. Intermediate learners know that while hangul starts off very easy and straightforward, it quickly becomes tricky. The app would analyze your reading and score based on speed, intonation, and precision. 
+4. Sounds. App sound effects (with ability to turn them off), haptic feedback, "speak" feature so we can hear how each sentence or word sounds, etc.
 
 ## License notes
 
