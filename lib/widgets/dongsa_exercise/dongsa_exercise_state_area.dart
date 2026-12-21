@@ -228,9 +228,10 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
     late int completedPracticeCount;
     final attempt = widget.state.attempt;
     try {
-      completedPracticeCount = attempt.countsTowardMastery && _masteryCount < _mastery
-          ? await widget.onCompleted()
-          : _masteryCount;
+      completedPracticeCount =
+          attempt.countsTowardMastery && _masteryCount < _mastery
+              ? await widget.onCompleted()
+              : _masteryCount;
     } on Exception {
       _completionWritePending = false;
       if (mounted) _showSaveError();
@@ -409,6 +410,7 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
           correctValues: widget.state.correctValues(form),
           onChanged: (value) => _onAnswerChanged(form, value),
           autofocus: _autofocusActiveForm,
+          beckon: true,
         ),
       ],
     );

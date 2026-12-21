@@ -12,6 +12,7 @@ import 'package:handrills/widgets/shared/hd_session_progress.dart';
 import 'package:handrills/widgets/susja_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/cute/c_tap_to_answer.dart';
 import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
 import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
 
@@ -48,8 +49,8 @@ class _CountingExerciseState extends State<CountingExercise> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+    return // A tap closes the keyboard, or opens the answer while it's closed.
+        CTapToAnswer(
       child: Scaffold(
         body: SafeArea(
           child: ListenableBuilder(

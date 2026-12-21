@@ -49,6 +49,7 @@ class _AgeExerciseStateAreaState extends State<AgeExerciseStateArea> {
           onHintUsed: () => setState(() {}),
           onCorrect: () => setState(() {}),
           scrollPadding: HdUniversalTextInputWrapper.revealActionsBelow,
+          beckon: true,
         ),
         const SizedBox(height: 18),
         ExerciseActions(

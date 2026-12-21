@@ -88,6 +88,7 @@ class _SiganExerciseStateAreaState extends State<SiganExerciseStateArea> {
             onHintUsed: () => setState(() {}),
             onCorrect: () => setState(() {}),
             showProgressDots: false,
+            beckon: field.key == _hintTarget?.key,
           ),
         ),
         const SizedBox(width: 10),

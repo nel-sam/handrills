@@ -72,6 +72,7 @@ class _QuotingExerciseStateAreaState extends State<QuotingExerciseStateArea> {
           onChanged: widget.onAnswerChanged,
           onHintUsed: widget.onHintUsed,
           scrollPadding: HdUniversalTextInputWrapper.revealActionsBelow,
+          beckon: true,
         ),
         const SizedBox(height: 18),
         ExerciseActions(

@@ -9,6 +9,7 @@ import 'package:handrills/state/exercise_nav_notifier.dart';
 import 'package:handrills/widgets/dongsa_exercise/dongsa_exercise_state_area.dart';
 import 'package:handrills/widgets/dongsa_exercise/verb_chart.dart';
 import 'package:handrills/widgets/shared/hd_chart_button.dart';
+import 'package:nrs_flutter_lib/cute/c_tap_to_answer.dart';
 import 'package:provider/provider.dart';
 
 class DongsaExercise extends StatefulWidget {
@@ -63,31 +64,36 @@ class _DongsaExerciseState extends State<DongsaExercise> {
           ),
           child: Builder(
             builder: (exerciseContext) => Scaffold(
-              body: SafeArea(
-                child: Consumer<ExerciseNavNotifier>(
-                  builder: (context, navNotifier, child) {
-                    final DongsaExerciseState state = navNotifier.getActive();
-                    final infinitive = state.dongsa.infinitive;
-                    return DongsaExerciseStateArea(
-                      key: ValueKey(infinitive),
-                      state: state,
-                      current: navNotifier.currentIndex + 1,
-                      total: navNotifier.itemCount,
-                      masteryCount: store.completedPracticeCount(infinitive),
-                      isLastVerb: navNotifier.isLast,
-                      onSeen: () => store.markSeen(infinitive),
-                      onCompleted: () =>
-                          store.recordCompletedPractice(infinitive),
-                      onPrevious: navNotifier.setPrevious,
-                      onNextVerb: () {
-                        if (navNotifier.isLast) {
-                          Navigator.of(exerciseContext).maybePop();
-                        } else {
-                          navNotifier.setNext();
-                        }
-                      },
-                    );
-                  },
+              // A tap on the verb or question opens the answer. Around the
+              // whole session, so the tip on where to type shows only on the
+              // first verb.
+              body: CTapToAnswer(
+                child: SafeArea(
+                  child: Consumer<ExerciseNavNotifier>(
+                    builder: (context, navNotifier, child) {
+                      final DongsaExerciseState state = navNotifier.getActive();
+                      final infinitive = state.dongsa.infinitive;
+                      return DongsaExerciseStateArea(
+                        key: ValueKey(infinitive),
+                        state: state,
+                        current: navNotifier.currentIndex + 1,
+                        total: navNotifier.itemCount,
+                        masteryCount: store.completedPracticeCount(infinitive),
+                        isLastVerb: navNotifier.isLast,
+                        onSeen: () => store.markSeen(infinitive),
+                        onCompleted: () =>
+                            store.recordCompletedPractice(infinitive),
+                        onPrevious: navNotifier.setPrevious,
+                        onNextVerb: () {
+                          if (navNotifier.isLast) {
+                            Navigator.of(exerciseContext).maybePop();
+                          } else {
+                            navNotifier.setNext();
+                          }
+                        },
+                      );
+                    },
+                  ),
                 ),
               ),
               persistentFooterAlignment: AlignmentDirectional.center,

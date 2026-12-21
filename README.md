@@ -24,6 +24,7 @@ Now that I'm back at developing the suite of apps, I have some goals for the pro
 2. Mini-games, especially for learning Hangul. When I was first learning Japanese I found some online mini games that helped me learn the alphabets and vocab. I see my apps incorporating games where it makes sense.
 3. Pronunciation analysis and reading fluency. The app would listen to you read long sentences in hangul that get progressively more difficult. Intermediate learners know that while hangul starts off very easy and straightforward, it quickly becomes tricky. The app would analyze your reading and score based on speed, intonation, and precision. 
 4. Sounds. App sound effects (with ability to turn them off), haptic feedback, "speak" feature so we can hear how each sentence or word sounds, etc.
+5. Create customized learning plans based on the student's history with the exercises in the app. A "guided learning" option that gives the user the option to have the app decide what they should study/practice next. The manual focused options will always exist for users who prefer it.
 
 ## License notes
 
