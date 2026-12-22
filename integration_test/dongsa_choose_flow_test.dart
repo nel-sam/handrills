@@ -10,7 +10,7 @@ import 'package:handrills/widgets/menus/dongsa/dongsa_verb_row.dart';
 import 'package:handrills/widgets/menus/menu_filter_chip.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 
 import 'support/answer_input.dart';
 import 'support/app.dart';
@@ -36,7 +36,7 @@ void main() {
     final verb = activeVerb(tester);
 
     await solveActiveVerb(tester);
-    expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     await continueFromRewardSheet(tester, HD.t('next_verb'));
     await tapAndSettle(tester, find.byTooltip('Back'));
     await pumpUntilFound(tester, find.byType(DongsaMenu));

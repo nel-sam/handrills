@@ -8,7 +8,7 @@ import 'package:handrills/widgets/menus/counting_categories/counting_categories_
 import 'package:handrills/widgets/susja_exercise/counting.dart/counting_exercise.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -110,7 +110,7 @@ void main() {
       await tester.enterText(find.byType(TextField), answer);
       await tester.pumpAndSettle();
 
-      expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+      expect(find.byType(NExerciseRewardSheet), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('reward-answers')),

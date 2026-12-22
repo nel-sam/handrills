@@ -14,7 +14,7 @@ import 'package:handrills/widgets/menus/quoting/quoting_menu.dart';
 import 'package:handrills/widgets/quoting_exercise/quoting_exercise.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -123,7 +123,7 @@ void main() {
       await tester.enterText(find.byType(TextField), '먹었냐고');
       await tester.pumpAndSettle();
 
-      expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+      expect(find.byType(NExerciseRewardSheet), findsOneWidget);
       expect(find.text('You got it right. Keep quoting!'), findsOneWidget);
       expect(store.answerCount(scene.combo), 1);
       final frame = tester.widget<RichText>(
@@ -153,7 +153,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+      expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     });
 
     testWidgets('Next on an unanswered question records it as wrong',

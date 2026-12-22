@@ -11,7 +11,7 @@ import 'package:handrills/widgets/dongsa_exercise/dongsa_exercise.dart';
 import 'package:handrills/widgets/dongsa_exercise/verb_chart.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -89,7 +89,7 @@ void main() {
     await answerAllForms(tester, spaced: false);
 
     expect(find.text('8 / 8'), findsOneWidget);
-    expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     // Every form is listed on the sheet, spaced, with its label.
     expect(
       find.descendant(
@@ -128,7 +128,7 @@ void main() {
     await tester.pump();
     await answerAllForms(tester);
 
-    expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     expect(
       find.text('You used a hint, so your mastery score is unchanged.'),
       findsOneWidget,

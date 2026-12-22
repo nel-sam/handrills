@@ -1,8 +1,8 @@
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/hd_themes.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
 
 /// Shows the shared reward sheet with the handrills title and correct-answer
 /// colors. [usedHint] switches to the hinted-correct palette. [answers] stay
@@ -12,7 +12,7 @@ Future<bool?> showHdExerciseRewardSheet({
   required String message,
   required String actionLabel,
   required bool usedHint,
-  List<CRewardAnswer> answers = const [],
+  List<NRewardAnswer> answers = const [],
 }) {
   final theme = Theme.of(context);
   final colorScheme = theme.colorScheme;

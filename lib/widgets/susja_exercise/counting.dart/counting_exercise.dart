@@ -12,9 +12,9 @@ import 'package:handrills/widgets/shared/hd_session_progress.dart';
 import 'package:handrills/widgets/susja_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_tap_to_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
 
 class CountingExercise extends StatefulWidget {
   const CountingExercise({
@@ -50,7 +50,7 @@ class _CountingExerciseState extends State<CountingExercise> {
   @override
   Widget build(BuildContext context) {
     return // A tap closes the keyboard, or opens the answer while it's closed.
-        CTapToAnswer(
+        NTapToAnswer(
       child: Scaffold(
         body: SafeArea(
           child: ListenableBuilder(
@@ -123,14 +123,14 @@ class _CountingExerciseState extends State<CountingExercise> {
     final shouldContinue = await showHdExerciseRewardSheet(
       context: context,
       message: HD.t(switch (state.attempt.outcome) {
-        CAttemptOutcome.hinted => 'counting_hint_used_message',
-        CAttemptOutcome.corrected => 'counting_corrected_message',
-        CAttemptOutcome.perfect => 'counting_correct_message',
+        NAttemptOutcome.hinted => 'counting_hint_used_message',
+        NAttemptOutcome.corrected => 'counting_corrected_message',
+        NAttemptOutcome.perfect => 'counting_correct_message',
       }),
       actionLabel: HD.t(_session.isLast ? 'finish_session' : 'next'),
       usedHint: state.attempt.usedHint,
       answers: [
-        CRewardAnswer(
+        NRewardAnswer(
           label: '${state.count} ${state.category.counter}',
           answer: state.correctAnswers.first,
         ),

@@ -8,7 +8,7 @@ import 'package:handrills/widgets/quoting_exercise/quoting_tag.dart';
 import 'package:handrills/widgets/shared/exercise_actions.dart';
 import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
 /// One quoting question: what kind of sentence and when, the quote, the
 /// scene, and the reported sentence to complete.
@@ -40,7 +40,7 @@ class QuotingExerciseStateArea extends StatefulWidget {
 }
 
 class _QuotingExerciseStateAreaState extends State<QuotingExerciseStateArea> {
-  final _inputKey = GlobalKey<CUniversalTextInputState>();
+  final _inputKey = GlobalKey<NUniversalTextInputState>();
 
   QuotingExerciseState get state => widget.state;
 

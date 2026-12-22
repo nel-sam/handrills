@@ -8,8 +8,8 @@ import 'package:handrills/widgets/menus/numbers_menu.dart';
 import 'package:handrills/widgets/susja_exercise/age/age_exercise.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:provider/provider.dart';
 
 import 'support/answer_input.dart';
@@ -84,7 +84,7 @@ void main() {
 
     await typeSlowly(tester, answerInput(), '$_wrong$_wrong');
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.incorrect);
-    expect(find.byType(CExerciseRewardSheet), findsNothing);
+    expect(find.byType(NExerciseRewardSheet), findsNothing);
 
     await tapAndSettle(tester, find.text(HD.t('next')));
     await _waitForPosition(tester, 1);
@@ -200,7 +200,7 @@ Future<void> _openAge(WidgetTester tester) async {
 
 AgeExerciseState _activeQuestion(WidgetTester tester) {
   final nav = Provider.of<ExerciseNavNotifier>(
-    tester.element(find.byType(CUniversalTextInput)),
+    tester.element(find.byType(NUniversalTextInput)),
     listen: false,
   );
   return nav.getActive() as AgeExerciseState;
@@ -210,7 +210,7 @@ AgeExerciseState _activeQuestion(WidgetTester tester) {
 String _answer(AgeExerciseState question) => question.correctAnswers.first;
 
 Finder _inputWithValue(String value) => find.byWidgetPredicate(
-      (widget) => widget is CUniversalTextInput && widget.value == value,
+      (widget) => widget is NUniversalTextInput && widget.value == value,
     );
 
 /// Next and Previous rebuild the screen after a debounce, so wait for the

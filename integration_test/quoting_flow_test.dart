@@ -7,7 +7,7 @@ import 'package:handrills/widgets/quoting_exercise/quoting_exercise.dart';
 import 'package:handrills/widgets/quoting_exercise/quoting_exercise_state_area.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 
 import 'support/answer_input.dart';
 import 'support/app.dart';
@@ -45,7 +45,7 @@ void main() {
 
     await typeSlowly(tester, answerInput(), '$_wrong$_wrong');
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.incorrect);
-    expect(find.byType(CExerciseRewardSheet), findsNothing);
+    expect(find.byType(NExerciseRewardSheet), findsNothing);
   });
 
   testWidgets('hints spell out the answer', (tester) async {
@@ -53,7 +53,7 @@ void main() {
     final question = _activeQuestion(tester);
 
     for (var i = 0; i < question.correctAnswers.first.length; i++) {
-      if (find.byType(CExerciseRewardSheet).evaluate().isNotEmpty) break;
+      if (find.byType(NExerciseRewardSheet).evaluate().isNotEmpty) break;
       await tapHint(tester);
     }
     expectRewardSheet(

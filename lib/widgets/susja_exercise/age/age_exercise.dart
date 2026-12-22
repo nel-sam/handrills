@@ -16,10 +16,10 @@ import 'package:handrills/widgets/susja_exercise/age/age_balloons.dart';
 import 'package:handrills/widgets/susja_exercise/age/age_exercise_state_area.dart';
 import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_tap_to_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 import 'package:provider/provider.dart';
 
 class AgeExercise extends StatelessWidget {
@@ -28,7 +28,7 @@ class AgeExercise extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return // A tap closes the keyboard, or opens the answer while it's closed.
-        CTapToAnswer(
+        NTapToAnswer(
       child: ChangeNotifierProvider<ExerciseNavNotifier>(
         create: (_) => ExerciseNavNotifier(exerciseType: ExerciseType.Age),
         child: Scaffold(
@@ -102,7 +102,7 @@ class AgeExercise extends StatelessWidget {
       examples: [
         for (final number in nativeNumberBank)
           if (number.digit >= 1 && number.digit <= 3)
-            CCoachTipExample(
+            NCoachTipExample(
               number: '${number.digit}',
               reading: '${number.alternate} 살',
             ),
@@ -173,14 +173,14 @@ class AgeExercise extends StatelessWidget {
     final shouldContinue = await showHdExerciseRewardSheet(
       context: context,
       message: HD.t(switch (state.attempt.outcome) {
-        CAttemptOutcome.hinted => 'age_hint_used_message',
-        CAttemptOutcome.corrected => 'age_corrected_message',
-        CAttemptOutcome.perfect => 'age_correct_message',
+        NAttemptOutcome.hinted => 'age_hint_used_message',
+        NAttemptOutcome.corrected => 'age_corrected_message',
+        NAttemptOutcome.perfect => 'age_correct_message',
       }),
       actionLabel: HD.t(nav.isLast ? 'finish_session' : 'next'),
       usedHint: state.attempt.usedHint,
       answers: [
-        CRewardAnswer(
+        NRewardAnswer(
           label: '${state.age}',
           answer: state.correctAnswers.first,
         ),

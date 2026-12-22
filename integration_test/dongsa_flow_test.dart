@@ -3,7 +3,7 @@ import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/state/dongsa/dongsa_study_store.dart';
 import 'package:handrills/widgets/dongsa_exercise/verb_chart.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 
 import 'support/answer_input.dart';
 import 'support/app.dart';
@@ -92,7 +92,7 @@ void main() {
 
     await typeSlowly(tester, answerInput(), _wrong);
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.incorrect);
-    expect(find.byType(CExerciseRewardSheet), findsNothing);
+    expect(find.byType(NExerciseRewardSheet), findsNothing);
 
     // Leaving the form with a wrong answer is what costs the mastery.
     await selectForm(tester, second);

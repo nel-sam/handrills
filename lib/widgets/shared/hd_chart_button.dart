@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_chart_button.dart';
+import 'package:nrs_flutter_lib/widgets/n_chart_button.dart';
 
-/// [CChartButton] opening [chart] on top of the current screen.
+/// [NChartButton] opening [chart] on top of the current screen.
 class HdChartButton extends StatelessWidget {
   const HdChartButton({
     super.key,
@@ -17,7 +17,7 @@ class HdChartButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CChartButton(
+    return NChartButton(
       text: text,
       onPressed: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: chart),

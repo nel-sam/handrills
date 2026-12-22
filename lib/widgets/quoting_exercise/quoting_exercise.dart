@@ -13,9 +13,9 @@ import 'package:handrills/widgets/shared/hd_exercise_header.dart';
 import 'package:handrills/widgets/shared/hd_exercise_reward_sheet.dart';
 import 'package:handrills/widgets/shared/hd_session_progress.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_tap_to_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
 
 /// A quoting session: each question is a scene where someone says something,
 /// and the learner reports it with -다고, -냐고, -라고 or -자고.
@@ -53,7 +53,7 @@ class _QuotingExerciseState extends State<QuotingExercise> {
   @override
   Widget build(BuildContext context) {
     return // A tap closes the keyboard, or opens the answer while it's closed.
-        CTapToAnswer(
+        NTapToAnswer(
       child: Scaffold(
         body: SafeArea(
           child: ListenableBuilder(
@@ -134,14 +134,14 @@ class _QuotingExerciseState extends State<QuotingExercise> {
     final shouldContinue = await showHdExerciseRewardSheet(
       context: context,
       message: HD.t(switch (state.attempt.outcome) {
-        CAttemptOutcome.hinted => 'quoting_hint_used_message',
-        CAttemptOutcome.corrected => 'quoting_corrected_message',
-        CAttemptOutcome.perfect => 'quoting_correct_message',
+        NAttemptOutcome.hinted => 'quoting_hint_used_message',
+        NAttemptOutcome.corrected => 'quoting_corrected_message',
+        NAttemptOutcome.perfect => 'quoting_correct_message',
       }),
       actionLabel: HD.t(_session.isLast ? 'finish_session' : 'next'),
       usedHint: state.attempt.usedHint,
       answers: [
-        CRewardAnswer(
+        NRewardAnswer(
           answer: '${state.scene.before} ${state.scene.answer} '
               '${state.scene.after}.',
         ),

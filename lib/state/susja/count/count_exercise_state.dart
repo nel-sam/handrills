@@ -1,12 +1,12 @@
 import 'package:handrills/state/susja/count/count_category.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 
 class CountExerciseState {
   final CountCategory category;
   final int count;
   final List<String> correctAnswers;
   String userInput = '';
-  final CAnswerAttempt attempt = CAnswerAttempt();
+  final NAnswerAttempt attempt = NAnswerAttempt();
 
   /// Whether this question's result went into the category's % correct.
   /// Each question counts once, at completion or when first left unfinished.
@@ -22,7 +22,7 @@ class CountExerciseState {
 
   bool get isCorrect => correctAnswers.contains(userInput);
 
-  CAnswerField get answerField =>
+  NAnswerField get answerField =>
       (key: answerKey, value: userInput, correctValues: correctAnswers);
 
   void updateCount(String value) {

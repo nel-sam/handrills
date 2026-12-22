@@ -3,7 +3,7 @@ import 'package:handrills/state/susja/age/age_exercise_state.dart';
 import 'package:handrills/widgets/shared/exercise_actions.dart';
 import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
 class AgeExerciseStateArea extends StatefulWidget {
   final AgeExerciseState state;
@@ -28,7 +28,7 @@ class AgeExerciseStateArea extends StatefulWidget {
 }
 
 class _AgeExerciseStateAreaState extends State<AgeExerciseStateArea> {
-  final _inputKey = GlobalKey<CUniversalTextInputState>();
+  final _inputKey = GlobalKey<NUniversalTextInputState>();
 
   @override
   Widget build(BuildContext context) {

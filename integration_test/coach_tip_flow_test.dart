@@ -6,7 +6,7 @@ import 'package:handrills/widgets/menus/cards/wide_menu_card.dart';
 import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 
 import 'support/app.dart';
 
@@ -155,14 +155,14 @@ void _expectExamples({
 
 Future<void> _openCoachTip(WidgetTester tester) async {
   await tapAndSettle(tester, find.byTooltip(HD.t('information')));
-  await pumpUntilFound(tester, find.byType(CCoachTipSheet));
+  await pumpUntilFound(tester, find.byType(NCoachTipSheet));
 }
 
-CCoachTipSheet _sheet(WidgetTester tester) =>
-    tester.widget<CCoachTipSheet>(find.byType(CCoachTipSheet));
+NCoachTipSheet _sheet(WidgetTester tester) =>
+    tester.widget<NCoachTipSheet>(find.byType(NCoachTipSheet));
 
 Finder _inSheet(Finder finder) =>
-    find.descendant(of: find.byType(CCoachTipSheet), matching: finder);
+    find.descendant(of: find.byType(NCoachTipSheet), matching: finder);
 
 void _expectCommonParts(WidgetTester tester) {
   final sheet = _sheet(tester);
@@ -176,12 +176,12 @@ void _expectCommonParts(WidgetTester tester) {
 
 Future<void> _expectGotItCloses(WidgetTester tester) async {
   await tapAndSettle(tester, _inSheet(find.text(HD.t('gotIt'))));
-  expect(find.byType(CCoachTipSheet), findsNothing);
+  expect(find.byType(NCoachTipSheet), findsNothing);
   expect(find.byTooltip(HD.t('information')), findsOneWidget);
 }
 
 Future<void> _expectLinkOpensNumberChart(WidgetTester tester) async {
   await tapAndSettle(tester, _inSheet(find.text(HD.t('seeNumberChart'))));
   await pumpUntilFound(tester, find.byType(NumberChart));
-  expect(find.byType(CCoachTipSheet), findsNothing);
+  expect(find.byType(NCoachTipSheet), findsNothing);
 }

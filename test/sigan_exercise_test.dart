@@ -9,8 +9,8 @@ import 'package:handrills/state/susja/sigan/sigan_generator.dart';
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/sigan_exercise.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -100,7 +100,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Information'));
     await tester.pumpAndSettle();
-    expect(find.byType(CCoachTipSheet), findsOneWidget);
+    expect(find.byType(NCoachTipSheet), findsOneWidget);
     expect(find.text('한 시'), findsOneWidget);
   });
 
@@ -110,7 +110,7 @@ void main() {
 
     await enterAnswers(tester, state);
 
-    expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     expect(find.text('You wrote the time correctly!'), findsOneWidget);
     for (final answer in [
       state.correctHours.first,
@@ -133,7 +133,7 @@ void main() {
 
     await enterAnswers(tester, activeState(tester), spaced: false);
 
-    expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    expect(find.byType(NExerciseRewardSheet), findsOneWidget);
   });
 
   testWidgets('Hint fills the first unfinished field', (tester) async {

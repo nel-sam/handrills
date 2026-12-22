@@ -3,8 +3,8 @@ import 'package:handrills/state/susja/sigan/sigan_exercise_state.dart';
 import 'package:handrills/widgets/shared/exercise_actions.dart';
 import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
 class SiganExerciseStateArea extends StatefulWidget {
   const SiganExerciseStateArea({
@@ -29,7 +29,7 @@ class SiganExerciseStateArea extends StatefulWidget {
 }
 
 class _SiganExerciseStateAreaState extends State<SiganExerciseStateArea> {
-  final Map<String, GlobalKey<CUniversalTextInputState>> _inputKeys = {};
+  final Map<String, GlobalKey<NUniversalTextInputState>> _inputKeys = {};
   String? _lastFocusedKey;
 
   @override
@@ -66,7 +66,7 @@ class _SiganExerciseStateAreaState extends State<SiganExerciseStateArea> {
 
   Widget _buildField({
     required String unit,
-    required CAnswerField field,
+    required NAnswerField field,
     required ValueChanged<String> onChanged,
   }) {
     return Row(
@@ -118,11 +118,11 @@ class _SiganExerciseStateAreaState extends State<SiganExerciseStateArea> {
     );
   }
 
-  GlobalKey<CUniversalTextInputState> _inputKey(String fieldKey) =>
+  GlobalKey<NUniversalTextInputState> _inputKey(String fieldKey) =>
       _inputKeys.putIfAbsent(fieldKey, GlobalKey.new);
 
   /// The field Hint helps with: the last one used, else the first unfinished.
-  CAnswerField? get _hintTarget => widget.state.attempt
+  NAnswerField? get _hintTarget => widget.state.attempt
       .hintTarget(widget.state.answerFields, _lastFocusedKey);
 
   void _giveHint() {

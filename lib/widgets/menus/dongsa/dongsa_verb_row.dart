@@ -2,7 +2,7 @@ import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/lang_data/dongsa.dart';
 import 'package:handrills/state/dongsa/dongsa_study_store.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_mastery_dashes.dart';
+import 'package:nrs_flutter_lib/widgets/n_mastery_dashes.dart';
 
 /// A selectable verb: checkbox, verb, meaning, group and mastery.
 class DongsaVerbRow extends StatelessWidget {
@@ -76,7 +76,7 @@ class DongsaVerbRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              CMasteryDashes(
+              NMasteryDashes(
                 completedCount: completedCount,
                 total: DongsaStudyStore.masteryThreshold,
                 segmentWidth: 10,

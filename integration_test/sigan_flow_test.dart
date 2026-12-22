@@ -8,8 +8,8 @@ import 'package:handrills/widgets/menus/numbers_menu.dart';
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/sigan_exercise.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:provider/provider.dart';
 
 import 'support/answer_input.dart';
@@ -84,7 +84,7 @@ void main() {
 
     await typeSlowly(tester, _input('시'), '$_wrong$_wrong');
     expectAnswerFeedback(tester, _input('시'), AnswerFeedback.incorrect);
-    expect(find.byType(CExerciseRewardSheet), findsNothing);
+    expect(find.byType(NExerciseRewardSheet), findsNothing);
 
     await tapAndSettle(tester, find.text(HD.t('next')));
     await _waitForPosition(tester, 1);
@@ -193,7 +193,7 @@ Future<void> _openSigan(WidgetTester tester) async {
 
 SiganExerciseState _activeQuestion(WidgetTester tester) {
   final nav = Provider.of<ExerciseNavNotifier>(
-    tester.element(find.byType(CUniversalTextInput).first),
+    tester.element(find.byType(NUniversalTextInput).first),
     listen: false,
   );
   return nav.getActive() as SiganExerciseState;
@@ -208,13 +208,13 @@ List<(String, String)> _answers(SiganExerciseState question) => [
 
 Finder _input(String unit) => find.descendant(
       of: find.byKey(ValueKey('sigan-field-$unit')),
-      matching: find.byType(CUniversalTextInput),
+      matching: find.byType(NUniversalTextInput),
     );
 
 Finder _inputWithValue(String unit, String value) => find.descendant(
       of: find.byKey(ValueKey('sigan-field-$unit')),
       matching: find.byWidgetPredicate(
-        (widget) => widget is CUniversalTextInput && widget.value == value,
+        (widget) => widget is NUniversalTextInput && widget.value == value,
       ),
     );
 

@@ -6,8 +6,8 @@ import 'package:handrills/widgets/shared/hd_coach_tip_sheet.dart';
 import 'package:handrills/widgets/shared/hd_hero_card.dart';
 import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
 class CountingExerciseStateArea extends StatefulWidget {
   const CountingExerciseStateArea({
@@ -35,7 +35,7 @@ class CountingExerciseStateArea extends StatefulWidget {
 }
 
 class _CountingExerciseStateAreaState extends State<CountingExerciseStateArea> {
-  final _inputKey = GlobalKey<CUniversalTextInputState>();
+  final _inputKey = GlobalKey<NUniversalTextInputState>();
 
   CountExerciseState get state => widget.state;
 
@@ -146,7 +146,7 @@ class _CountingExerciseStateAreaState extends State<CountingExerciseStateArea> {
       examplesTitle: HD.t(category.isSino ? 'sinoNumbers' : 'nativeNumbers'),
       examples: [
         for (final digit in [1, 2, 3])
-          CCoachTipExample(
+          NCoachTipExample(
             number: '$digit',
             reading:
                 '${category.isSino ? HD.getSinoNumber(digit).written : nativeNumberBank[digit].alternate} ${category.counter}',

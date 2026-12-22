@@ -1,5 +1,5 @@
 import 'package:handrills/lang_data/quoting/quoting_scene.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 
 class QuotingExerciseState {
   QuotingExerciseState({required this.scene})
@@ -8,7 +8,7 @@ class QuotingExerciseState {
   final QuotingScene scene;
   final List<String> correctAnswers;
   String userInput = '';
-  final CAnswerAttempt attempt = CAnswerAttempt();
+  final NAnswerAttempt attempt = NAnswerAttempt();
 
   /// Whether this question's result went into its combination's % correct.
   /// Each question counts once, at completion or when first left unfinished.
@@ -18,6 +18,6 @@ class QuotingExerciseState {
 
   bool get isCorrect => correctAnswers.contains(userInput);
 
-  CAnswerField get answerField =>
+  NAnswerField get answerField =>
       (key: answerKey, value: userInput, correctValues: correctAnswers);
 }

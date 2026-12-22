@@ -12,10 +12,10 @@ import 'package:handrills/widgets/shared/hd_exercise_reward_sheet.dart';
 import 'package:handrills/widgets/shared/hd_hero_card.dart';
 import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_mastery_dashes.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_mastery_dashes.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DongsaExerciseStateArea extends StatefulWidget {
@@ -60,7 +60,7 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
 
   // One key per form: sharing one would carry the input's focus and state over
   // to the next form instead of replacing it.
-  final Map<String, GlobalKey<CUniversalTextInputState>> _inputKeys = {};
+  final Map<String, GlobalKey<NUniversalTextInputState>> _inputKeys = {};
 
   List<DongsaForm> get _forms => widget.state.forms;
 
@@ -69,7 +69,7 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
         orElse: () => _forms.first,
       );
 
-  GlobalKey<CUniversalTextInputState> _inputKey(String fieldKey) =>
+  GlobalKey<NUniversalTextInputState> _inputKey(String fieldKey) =>
       _inputKeys.putIfAbsent(fieldKey, GlobalKey.new);
 
   int get _completedFormCount => _forms.where(_isCorrect).length;
@@ -150,7 +150,7 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
         value: widget.state.getUserInput(form.key),
         correctValues: widget.state.correctValues(form),
       ) ==
-      CUniversalTextInputStatus.correct;
+      NUniversalTextInputStatus.correct;
 
   void _selectForm(DongsaForm form) {
     final isCorrect = _isCorrect(form);
@@ -183,7 +183,7 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
 
     setState(() {
       widget.state.updateUserInput(form.key, value);
-      if (status == CUniversalTextInputStatus.correct) {
+      if (status == NUniversalTextInputStatus.correct) {
         final nextForm = _nextUnsolvedForm(form.key);
         if (nextForm != null) {
           widget.state.activeFormKey = nextForm.key;
@@ -195,7 +195,7 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
         }
       }
     });
-    if (status == CUniversalTextInputStatus.correct && _allFormsCorrect) {
+    if (status == NUniversalTextInputStatus.correct && _allFormsCorrect) {
       FocusManager.instance.primaryFocus?.unfocus();
     }
     _tryRecordCompletion();
@@ -247,9 +247,9 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
     });
 
     final message = switch (attempt.outcome) {
-      CAttemptOutcome.hinted => HD.t('hint_used_mastery_unchanged'),
-      CAttemptOutcome.corrected => HD.t('dongsa_imperfect_message'),
-      CAttemptOutcome.perfect => HD.t(
+      NAttemptOutcome.hinted => HD.t('hint_used_mastery_unchanged'),
+      NAttemptOutcome.corrected => HD.t('dongsa_imperfect_message'),
+      NAttemptOutcome.perfect => HD.t(
           completedPracticeCount >= _mastery
               ? 'dongsa_mastered_message'
               : 'dongsa_complete_message',
@@ -266,7 +266,7 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
       usedHint: attempt.usedHint,
       answers: [
         for (final form in _forms)
-          CRewardAnswer(
+          NRewardAnswer(
             label: '${HD.t(form.isPositive ? 'positive' : 'negative')} '
                 '${HD.t(form.tenseKey)}',
             answer: form.answer,
@@ -359,7 +359,7 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                CMasteryDashes(
+                NMasteryDashes(
                   completedCount: _masteryCount,
                   total: _mastery,
                   segmentWidth: 18,

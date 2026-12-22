@@ -7,7 +7,7 @@ import 'package:handrills/widgets/menus/counting_categories/counting_categories_
 import 'package:handrills/widgets/susja_exercise/counting.dart/counting_exercise.dart';
 import 'package:handrills/widgets/susja_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 
 import 'support/answer_input.dart';
 import 'support/app.dart';
@@ -64,7 +64,7 @@ void main() {
 
     await typeSlowly(tester, answerInput(), '$_wrong$_wrong');
     expectAnswerFeedback(tester, answerInput(), AnswerFeedback.incorrect);
-    expect(find.byType(CExerciseRewardSheet), findsNothing);
+    expect(find.byType(NExerciseRewardSheet), findsNothing);
 
     await tapAndSettle(tester, find.text(HD.t('next')));
     _expectPosition(1);

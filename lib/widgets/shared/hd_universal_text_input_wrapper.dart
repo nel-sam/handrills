@@ -1,10 +1,10 @@
 import 'package:handrills/hd_themes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:handrills/hd_helpers.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
-import 'package:nrs_flutter_lib/cute/c_universal_text_input.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 
-/// The exercise answer input: [CUniversalTextInput] in the handrills theme,
+/// The exercise answer input: [NUniversalTextInput] in the handrills theme,
 /// wired to [attempt] so every exercise records hints and wrong answers the
 /// same way.
 class HdUniversalTextInputWrapper extends StatelessWidget {
@@ -32,10 +32,10 @@ class HdUniversalTextInputWrapper extends StatelessWidget {
   /// it: focusing it brings the buttons above the keyboard too.
   static const revealActionsBelow = EdgeInsets.fromLTRB(20, 20, 20, 96);
 
-  final CAnswerAttempt attempt;
+  final NAnswerAttempt attempt;
 
   /// Gives the exercise's Hint button access to the input's `giveHint`.
-  final GlobalKey<CUniversalTextInputState>? inputKey;
+  final GlobalKey<NUniversalTextInputState>? inputKey;
 
   /// Identifies this field within [attempt].
   final String fieldKey;
@@ -66,7 +66,7 @@ class HdUniversalTextInputWrapper extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final handrillsColors = theme.extension<HandrillsThemeColors>();
-    return CUniversalTextInput(
+    return NUniversalTextInput(
       key: inputKey,
       value: value,
       correctValues: correctValues,

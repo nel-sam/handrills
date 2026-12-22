@@ -8,8 +8,8 @@ import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
 import 'package:handrills/widgets/susja_exercise/age/age_exercise.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
-import 'package:nrs_flutter_lib/cute/c_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -59,11 +59,11 @@ void main() {
 
     await tester.tap(find.byTooltip('Information'));
     await settleSheet(tester);
-    expect(find.byType(CCoachTipSheet), findsOneWidget);
+    expect(find.byType(NCoachTipSheet), findsOneWidget);
     expect(find.text('한 살'), findsOneWidget);
     await tester.tap(find.text('Got it'));
     await settleSheet(tester);
-    expect(find.byType(CCoachTipSheet), findsNothing);
+    expect(find.byType(NCoachTipSheet), findsNothing);
   });
 
   testWidgets('a correct answer shows the reward sheet', (tester) async {
@@ -75,7 +75,7 @@ void main() {
     );
     await settleSheet(tester);
 
-    expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    expect(find.byType(NExerciseRewardSheet), findsOneWidget);
     expect(
       find.text('You got the age right. Keep practicing!'),
       findsOneWidget,
@@ -102,7 +102,7 @@ void main() {
     );
     await settleSheet(tester);
 
-    expect(find.byType(CExerciseRewardSheet), findsOneWidget);
+    expect(find.byType(NExerciseRewardSheet), findsOneWidget);
   });
 
   testWidgets('finishing with hints shows the hint message', (tester) async {

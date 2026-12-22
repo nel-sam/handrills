@@ -15,10 +15,10 @@ import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart'
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/clock.dart';
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/sigan_exercise_state_area.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_tap_to_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
-import 'package:nrs_flutter_lib/cute/c_reward_answer.dart';
-import 'package:nrs_flutter_lib/cute/c_coach_tip_sheet.dart';
+import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
+import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 import 'package:provider/provider.dart';
 
 class SiganExercise extends StatelessWidget {
@@ -27,7 +27,7 @@ class SiganExercise extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return // A tap closes the keyboard, or opens the answer while it's closed.
-        CTapToAnswer(
+        NTapToAnswer(
       child: ChangeNotifierProvider<ExerciseNavNotifier>(
         create: (_) => ExerciseNavNotifier(exerciseType: ExerciseType.Sigan),
         child: Scaffold(
@@ -103,7 +103,7 @@ class SiganExercise extends StatelessWidget {
       examples: [
         for (final number in nativeNumberBank)
           if (number.digit >= 1 && number.digit <= 3)
-            CCoachTipExample(
+            NCoachTipExample(
               number: '${number.digit}',
               reading: '${number.alternate} 시',
             ),
@@ -142,16 +142,16 @@ class SiganExercise extends StatelessWidget {
     final shouldContinue = await showHdExerciseRewardSheet(
       context: context,
       message: HD.t(switch (attempt.outcome) {
-        CAttemptOutcome.hinted => 'sigan_hint_used_message',
-        CAttemptOutcome.corrected => 'sigan_corrected_message',
-        CAttemptOutcome.perfect => 'sigan_correct_message',
+        NAttemptOutcome.hinted => 'sigan_hint_used_message',
+        NAttemptOutcome.corrected => 'sigan_corrected_message',
+        NAttemptOutcome.perfect => 'sigan_correct_message',
       }),
       actionLabel: HD.t(nav.isLast ? 'finish_session' : 'next'),
       usedHint: attempt.usedHint,
       answers: [
-        CRewardAnswer(label: HD.t('hour'), answer: state.correctHours.first),
-        CRewardAnswer(label: HD.t('minute'), answer: state.correctMins.first),
-        CRewardAnswer(label: HD.t('second'), answer: state.correctSecs.first),
+        NRewardAnswer(label: HD.t('hour'), answer: state.correctHours.first),
+        NRewardAnswer(label: HD.t('minute'), answer: state.correctMins.first),
+        NRewardAnswer(label: HD.t('second'), answer: state.correctSecs.first),
       ],
     );
     if (shouldContinue == true && context.mounted) {

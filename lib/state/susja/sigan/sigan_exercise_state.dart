@@ -1,4 +1,4 @@
-import 'package:nrs_flutter_lib/cute/c_answer_attempt.dart';
+import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 
 class SiganExerciseState {
   final List<String> correctHours;
@@ -7,7 +7,7 @@ class SiganExerciseState {
   String userMin = '';
   final List<String> correctSecs;
   String userSec = '';
-  final CAnswerAttempt attempt = CAnswerAttempt();
+  final NAnswerAttempt attempt = NAnswerAttempt();
   final String hour;
   final String min;
   final String sec;
@@ -21,14 +21,14 @@ class SiganExerciseState {
     required this.correctSecs,
   });
 
-  CAnswerField get hourField =>
+  NAnswerField get hourField =>
       (key: 'hour', value: userHour, correctValues: correctHours);
-  CAnswerField get minuteField =>
+  NAnswerField get minuteField =>
       (key: 'minute', value: userMin, correctValues: correctMins);
-  CAnswerField get secondField =>
+  NAnswerField get secondField =>
       (key: 'second', value: userSec, correctValues: correctSecs);
 
-  List<CAnswerField> get answerFields => [hourField, minuteField, secondField];
+  List<NAnswerField> get answerFields => [hourField, minuteField, secondField];
 
   bool get isAnswerComplete =>
       correctHours.contains(userHour) &&

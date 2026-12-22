@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:nrs_flutter_lib/cute/c_hint_intro.dart';
+import 'package:nrs_flutter_lib/widgets/n_hint_intro.dart';
 import 'package:handrills/state/guidance_flags.dart';
 import 'package:handrills/hd_helpers.dart';
 
@@ -32,7 +32,7 @@ class ExerciseActions extends StatelessWidget {
     return () async {
       if (!GuidanceFlags.hintIntroSeen) {
         unawaited(GuidanceFlags.markHintIntroSeen());
-        final useHint = await showCHintIntro(
+        final useHint = await showNHintIntro(
           context,
           title: HD.t('hint_intro_title'),
           message: HD.t('hint_intro_message'),
