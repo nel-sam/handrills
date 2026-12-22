@@ -63,10 +63,11 @@ class HandrillsApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Nothing reads the config yet, so the app doesn't wait for it.
-    // TODO: Once something does, show a spinner until it's loaded, as nalelu
-    // does. The API's app service plan can take a while to wake up, which is
-    // why the request allows 15 seconds.
+    // The app never waits for the config: until it arrives, or when it
+    // fails, sessions use the local study tuning. The API's app service plan
+    // can take a while to wake up, which is why the request allows 15 seconds.
+    // TODO: Once something needs the config before the first screen, show a
+    // spinner until it's loaded, as nalelu does.
     return ChangeNotifierProvider(
       create: (_) => ConfigNotifier(configService: configService)..load(),
       child: _buildApp(),

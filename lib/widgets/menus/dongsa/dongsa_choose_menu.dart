@@ -52,8 +52,7 @@ class _DongsaChooseMenuState extends State<DongsaChooseMenu> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => DongsaExercise(
-          verbShuffle: true,
-          selectedVerbs: verbs,
+          selectedVerbs: dongsaChosenSession(widget.store, verbs),
           store: widget.store,
         ),
       ),

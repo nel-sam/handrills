@@ -26,8 +26,7 @@ class DongsaExerciseStateArea extends StatefulWidget {
     required this.total,
     required this.masteryCount,
     required this.isLastVerb,
-    required this.onSeen,
-    required this.onCompleted,
+    required this.onResult,
     required this.onPrevious,
     required this.onNextVerb,
   });
@@ -39,8 +38,9 @@ class DongsaExerciseStateArea extends StatefulWidget {
   final int total;
   final int masteryCount;
   final bool isLastVerb;
-  final Future<void> Function() onSeen;
-  final Future<int> Function() onCompleted;
+
+  /// Saves the verb's result: once, on completion or on Next.
+  final Future<ItemProgress> Function(StudyResult result) onResult;
   final VoidCallback onPrevious;
   final VoidCallback onNextVerb;
 
@@ -82,7 +82,6 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
     super.initState();
     _masteryCount = widget.masteryCount.clamp(0, _mastery);
     unawaited(_loadSettings());
-    unawaited(_markSeen());
   }
 
   @override
@@ -93,15 +92,6 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
       _autofocusActiveForm = false;
       _completionWritePending = false;
       _inputKeys.clear();
-      unawaited(_markSeen());
-    }
-  }
-
-  Future<void> _markSeen() async {
-    try {
-      await widget.onSeen();
-    } on Exception {
-      if (mounted) _showSaveError();
     }
   }
 
@@ -137,6 +127,23 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(HD.t('dongsa_settings_error'))),
     );
+  }
+
+  /// Saves the result of a verb left with Next, unless it has one. This
+  /// area is replaced by the next verb's, so errors go to the messenger.
+  Future<void> _recordSkipped() async {
+    final attempt = widget.state.attempt;
+    if (attempt.resultRecorded) return;
+    final messenger = ScaffoldMessenger.of(context);
+    attempt.resultRecorded = true;
+    try {
+      await widget.onResult(attempt.result);
+    } on Exception {
+      attempt.resultRecorded = false;
+      messenger.showSnackBar(
+        SnackBar(content: Text(HD.t('dongsa_progress_save_error'))),
+      );
+    }
   }
 
   void _showSaveError() {
@@ -225,40 +232,47 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
   }
 
   Future<void> _recordCompletion() async {
-    late int completedPracticeCount;
     final attempt = widget.state.attempt;
-    try {
-      completedPracticeCount =
-          attempt.countsTowardMastery && _masteryCount < _mastery
-              ? await widget.onCompleted()
-              : _masteryCount;
-    } on Exception {
-      _completionWritePending = false;
-      if (mounted) _showSaveError();
-      return;
+    final wasMastered = _masteryCount >= _mastery;
+    var count = _masteryCount;
+    if (!attempt.resultRecorded) {
+      attempt.resultRecorded = true;
+      try {
+        count = (await widget.onResult(attempt.result)).perfectCount;
+      } on Exception {
+        attempt.resultRecorded = false;
+        _completionWritePending = false;
+        if (mounted) _showSaveError();
+        return;
+      }
     }
 
     if (!mounted) return;
     setState(() {
       attempt.completionHandled = true;
       _completionWritePending = false;
-      _masteryCount = completedPracticeCount.clamp(0, _mastery);
+      _masteryCount = count.clamp(0, _mastery);
       _autofocusActiveForm = false;
     });
 
-    final message = switch (attempt.outcome) {
-      NAttemptOutcome.hinted => HD.t('hint_used_mastery_unchanged'),
-      NAttemptOutcome.corrected => HD.t('dongsa_imperfect_message'),
-      NAttemptOutcome.perfect => HD.t(
-          completedPracticeCount >= _mastery
-              ? 'dongsa_mastered_message'
-              : 'dongsa_complete_message',
-          inserts: [
-            _forms.length.toString(),
-            widget.state.dongsa.infinitive,
-          ],
-        ),
-    };
+    final message = wasMastered && count < _mastery
+        ? HD.t(
+            'dongsa_mastery_dropped',
+            inserts: [count.toString(), _mastery.toString()],
+          )
+        : switch (attempt.outcome) {
+            NAttemptOutcome.hinted => HD.t('hint_used_mastery_unchanged'),
+            NAttemptOutcome.corrected => HD.t('dongsa_imperfect_message'),
+            NAttemptOutcome.perfect => HD.t(
+                count >= _mastery
+                    ? 'dongsa_mastered_message'
+                    : 'dongsa_complete_message',
+                inserts: [
+                  _forms.length.toString(),
+                  widget.state.dongsa.infinitive,
+                ],
+              ),
+          };
     final shouldContinue = await showHdExerciseRewardSheet(
       context: context,
       message: message,
@@ -528,6 +542,9 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
             widget.state.attempt.leaveQuestion(widget.state.answerFields);
             _autofocusActiveForm = false;
           });
+          // Moving on counts as a result; one being saved on completion is
+          // enough.
+          if (!_completionWritePending) unawaited(_recordSkipped());
           FocusManager.instance.primaryFocus?.unfocus();
           widget.onNextVerb();
         },

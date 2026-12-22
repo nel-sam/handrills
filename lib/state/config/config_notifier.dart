@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:handrills/services/config_service.dart';
 import 'package:handrills/state/config/config_state.dart';
+import 'package:handrills/state/study/study_tuning.dart';
 
 class ConfigNotifier extends ChangeNotifier {
   ConfigNotifier({ConfigService? configService})
@@ -22,6 +23,8 @@ class ConfigNotifier extends ChangeNotifier {
       _setFallback(error.message);
     }
 
+    // For sessions started from now on; null goes back to the local tuning.
+    useStudyMix(_state.config.studyMix);
     notifyListeners();
   }
 

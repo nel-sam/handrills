@@ -6,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:handrills/hd_themes.dart';
 import 'package:handrills/lang_data/dongsa.dart';
 import 'package:handrills/lang_data/dongsa_forms.dart';
+import 'package:handrills/state/study/study_tuning.dart';
 import 'package:handrills/widgets/dongsa_exercise/dongsa_answer_cell.dart';
 import 'package:handrills/widgets/dongsa_exercise/dongsa_exercise.dart';
 import 'package:handrills/widgets/dongsa_exercise/verb_chart.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -38,7 +40,6 @@ void main() {
           child: child!,
         ),
         home: DongsaExercise(
-          verbShuffle: false,
           selectedVerbs: [verb('먹다'), verb('가다')],
         ),
       ),
@@ -134,7 +135,55 @@ void main() {
       findsOneWidget,
     );
     final preferences = await SharedPreferences.getInstance();
-    expect(preferences.getString('dongsaCompletionCounts'), isNull);
+    expect(preferences.getString('dongsaCompletionCounts'), '{"먹다":0}');
+    // The hinted result is saved, which makes the verb a learning one.
+    expect(preferences.getString('dongsaHistory'), contains('"r":"h"'));
+  });
+
+  testWidgets('Next past an unanswered verb saves a corrected result; going '
+      'back saves nothing', (tester) async {
+    await pumpExercise(tester);
+    final preferences = await SharedPreferences.getInstance();
+
+    await tester.tap(find.text('Next verb').last);
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
+    final history = jsonDecode(preferences.getString('dongsaHistory')!)
+        as Map<String, dynamic>;
+    expect(history.keys, ['먹다']);
+    expect((history['먹다'] as Map)['r'], 'c');
+
+    await tester.tap(find.byTooltip('Previous'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 2'), findsOneWidget);
+    final after = jsonDecode(preferences.getString('dongsaHistory')!)
+        as Map<String, dynamic>;
+    expect(after.keys, ['먹다']);
+    expect((after['먹다'] as Map)['r'], 'c');
+  });
+
+  testWidgets('tuning that arrives mid-session waits for the next session',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'dongsaCompletionCounts': jsonEncode({'먹다': 3}),
+    });
+    addTearDown(() => useStudyMix(null));
+    await pumpExercise(tester);
+
+    // From the API, mid-session: one imperfect result would drop a mastered
+    // verb to 0.
+    useStudyMix(handrillsStudyMix.copyWith(
+      rustiness: const RustinessRule(imperfectInARow: 1, dropTo: 0),
+    ));
+    await tester.tap(find.text('Next verb').last);
+    await tester.pumpAndSettle();
+
+    // The session keeps the rule it started with: two in a row.
+    final preferences = await SharedPreferences.getInstance();
+    expect(
+      jsonDecode(preferences.getString('dongsaCompletionCounts')!),
+      {'먹다': 3},
+    );
   });
 
   testWidgets('the verb chart lists positive and negative forms',

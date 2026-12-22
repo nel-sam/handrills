@@ -88,7 +88,6 @@ class _DongsaMenuState extends State<DongsaMenu> {
                     : () => _open(
                           store,
                           DongsaExercise(
-                            verbShuffle: false,
                             selectedVerbs: session,
                             store: store,
                           ),

@@ -10,17 +10,17 @@ import 'package:handrills/widgets/dongsa_exercise/dongsa_exercise_state_area.dar
 import 'package:handrills/widgets/dongsa_exercise/verb_chart.dart';
 import 'package:handrills/widgets/shared/hd_chart_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
+import 'package:handrills/state/study/study_tuning.dart';
+import 'package:nrs_flutter_lib/study/study_mix.dart';
 import 'package:provider/provider.dart';
 
 class DongsaExercise extends StatefulWidget {
   const DongsaExercise({
     super.key,
-    required this.verbShuffle,
     required this.selectedVerbs,
     this.store,
   });
 
-  final bool verbShuffle;
   final List<Dongsa> selectedVerbs;
   final DongsaStudyStore? store;
 
@@ -29,6 +29,9 @@ class DongsaExercise extends StatefulWidget {
 }
 
 class _DongsaExerciseState extends State<DongsaExercise> {
+  /// Read once, so tuning that arrives mid-session waits for the next one.
+  final StudyMix _mix = studyMixFor(StudyExercise.dongsa);
+
   late Future<DongsaStudyStore> _studyStoreFuture;
 
   @override
@@ -59,7 +62,6 @@ class _DongsaExerciseState extends State<DongsaExercise> {
         return ChangeNotifierProvider<ExerciseNavNotifier>(
           create: (_) => ExerciseNavNotifier(
             exerciseType: ExerciseType.Dongsa,
-            shuffle: widget.verbShuffle,
             selectedVerbs: widget.selectedVerbs,
           ),
           child: Builder(
@@ -80,9 +82,8 @@ class _DongsaExerciseState extends State<DongsaExercise> {
                         total: navNotifier.itemCount,
                         masteryCount: store.completedPracticeCount(infinitive),
                         isLastVerb: navNotifier.isLast,
-                        onSeen: () => store.markSeen(infinitive),
-                        onCompleted: () =>
-                            store.recordCompletedPractice(infinitive),
+                        onResult: (result) =>
+                            store.recordResult(infinitive, result, mix: _mix),
                         onPrevious: navNotifier.setPrevious,
                         onNextVerb: () {
                           if (navNotifier.isLast) {

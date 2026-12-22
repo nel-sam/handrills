@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:handrills/state/dongsa/dongsa_study_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,35 +11,59 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('persists completed practice counts by infinitive', () async {
+  test('persists perfect completions by infinitive', () async {
     var store = await DongsaStudyStore.load();
 
     expect(store.completedPracticeCount('먹다'), 0);
-    expect(await store.recordCompletedPractice('먹다'), 1);
-    expect(await store.recordCompletedPractice('먹다'), 2);
+    await store.recordResult('먹다', StudyResult.perfect);
+    await store.recordResult('먹다', StudyResult.perfect);
 
     store = await DongsaStudyStore.load();
     expect(store.completedPracticeCount('먹다'), 2);
     expect(store.completedPracticeCount('가다'), 0);
   });
 
-  test('tracks seen verbs and caps perfect runs at three', () async {
+  test('a verb stays new until it has a result, and masters after three '
+      'perfect completions', () async {
     var store = await DongsaStudyStore.load();
 
     expect(store.statusFor('먹다'), DongsaProgressStatus.newVerb);
-    await store.markSeen('먹다');
+    await store.recordResult('먹다', StudyResult.hinted);
     expect(store.statusFor('먹다'), DongsaProgressStatus.learning);
+    expect(store.completedPracticeCount('먹다'), 0);
 
-    expect(await store.recordCompletedPractice('먹다'), 1);
-    expect(await store.recordCompletedPractice('먹다'), 2);
-    expect(await store.recordCompletedPractice('먹다'), 3);
-    expect(await store.recordCompletedPractice('먹다'), 3);
+    for (var i = 0; i < 4; i++) {
+      await store.recordResult('먹다', StudyResult.perfect);
+    }
+    expect(store.completedPracticeCount('먹다'), 3);
     expect(store.statusFor('먹다'), DongsaProgressStatus.mastered);
 
     store = await DongsaStudyStore.load();
-    expect(store.completedPracticeCount('먹다'), 3);
     expect(store.statusFor('먹다'), DongsaProgressStatus.mastered);
     expect(store.statusFor('가다'), DongsaProgressStatus.newVerb);
+  });
+
+  test('two imperfect results in a row drop a mastered verb to 2 of 3',
+      () async {
+    final store = await DongsaStudyStore.load();
+    for (var i = 0; i < 3; i++) {
+      await store.recordResult('먹다', StudyResult.perfect);
+    }
+    await store.recordResult('먹다', StudyResult.corrected);
+    expect(store.statusFor('먹다'), DongsaProgressStatus.mastered);
+    await store.recordResult('먹다', StudyResult.hinted);
+    expect(store.completedPracticeCount('먹다'), 2);
+    expect(store.statusFor('먹다'), DongsaProgressStatus.learning);
+  });
+
+  test('saves the last results and practice date', () async {
+    final at = DateTime.utc(2026, 12, 1);
+    await (await DongsaStudyStore.load())
+        .recordResult('먹다', StudyResult.corrected, at: at);
+
+    final progress = (await DongsaStudyStore.load()).progressOf('먹다');
+    expect(progress.recentResults, [StudyResult.corrected]);
+    expect(progress.lastPracticed, at);
   });
 
   test('notifies listeners when progress changes', () async {
@@ -46,41 +72,29 @@ void main() {
     void onChanged() => notifications++;
     store.addListener(onChanged);
 
-    await store.markSeen('먹다');
+    await store.recordResult('먹다', StudyResult.perfect);
     expect(notifications, 1);
-
-    await store.recordCompletedPractice('먹다');
-    expect(notifications, 2);
 
     store.removeListener(onChanged);
   });
 
-  test('updates and persists last-seen dates while review dates stay unset',
-      () async {
-    final firstSeen = DateTime.utc(2024, 1, 1);
+  test('loads progress saved by older versions', () async {
     final lastSeen = DateTime.utc(2024, 1, 2);
-    var store = await DongsaStudyStore.load();
-
-    await store.markSeen('먹다', seenAt: firstSeen);
-    await store.markSeen('먹다', seenAt: lastSeen);
-    expect(store.lastSeenAtFor('먹다'), lastSeen);
-    expect(store.nextReviewAtFor('먹다'), isNull);
-
-    store = await DongsaStudyStore.load();
-    expect(store.lastSeenAtFor('먹다'), lastSeen);
-    expect(store.nextReviewAtFor('먹다'), isNull);
-  });
-
-  test('caps previously stored mastery and treats it as seen', () async {
     SharedPreferences.setMockInitialValues({
-      'dongsaCompletionCounts': '{"먹다":5}',
+      'dongsaCompletionCounts': '{"먹다":5,"가다":1}',
+      'dongsaSeenVerbs': ['보다'],
+      'dongsaLastSeenAt': jsonEncode({'보다': lastSeen.toIso8601String()}),
+      'dongsaNextReviewAt': '{}',
     });
 
     final store = await DongsaStudyStore.load();
 
     expect(store.completedPracticeCount('먹다'), 3);
     expect(store.statusFor('먹다'), DongsaProgressStatus.mastered);
-    expect(await store.recordCompletedPractice('먹다'), 3);
+    expect(store.statusFor('가다'), DongsaProgressStatus.learning);
+    expect(store.statusFor('보다'), DongsaProgressStatus.learning);
+    expect(store.progressOf('보다').lastPracticed, lastSeen);
+    expect(store.statusFor('자다'), DongsaProgressStatus.newVerb);
   });
 
   test('rejects invalid saved completion counts', () async {

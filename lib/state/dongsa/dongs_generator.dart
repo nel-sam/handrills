@@ -4,10 +4,9 @@ import 'package:handrills/state/dongsa/dongsa_exercise_state.dart';
 class DongsaGenerator {
   late List<Dongsa> bank;
 
-  DongsaGenerator(bool isShuffled, List<Dongsa> selectedVerbs) {
+  /// [selectedVerbs] in session order, as the study selector put them.
+  DongsaGenerator(List<Dongsa> selectedVerbs) {
     bank = [...selectedVerbs];
-
-    if (isShuffled) bank.shuffle();
   }
 
   createExercise(int index) {

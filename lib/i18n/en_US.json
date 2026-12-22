@@ -110,6 +110,7 @@
   "dongsa_complete_message": "All %s conjugations of %s are complete. Keep practicing to master it.",
   "dongsa_mastered_message": "You have mastered all %s conjugations of %s!",
   "dongsa_imperfect_message": "You completed all conjugations, but some answers needed correction. Mastery is unchanged.",
+  "dongsa_mastery_dropped": "Two tries in a row weren't perfect, so mastery drops to %s of %s.",
   "dongsa_progress_load_error": "Could not load your verb progress. Please retry.",
   "dongsa_progress_save_error": "Could not save your verb progress. Please try again.",
   "dongsa_settings_error": "Could not save your exercise preferences.",

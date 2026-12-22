@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:handrills/hd_themes.dart';
 import 'package:handrills/lang_data/dongsa.dart';
+import 'package:handrills/state/dongsa/dongsa_study_store.dart';
 import 'package:handrills/widgets/dongsa_exercise/dongsa_exercise.dart';
 import 'package:handrills/widgets/menus/dongsa/dongsa_choose_menu.dart';
 import 'package:handrills/widgets/menus/dongsa/dongsa_menu.dart';
@@ -126,7 +127,7 @@ void main() {
     expect(row().completedCount, 0);
 
     final menu = tester.widget<DongsaChooseMenu>(find.byType(DongsaChooseMenu));
-    await tester.runAsync(() => menu.store.recordCompletedPractice('끄다'));
+    await tester.runAsync(() => menu.store.recordResult('끄다', StudyResult.perfect));
     await tester.pump();
 
     expect(row().completedCount, 1);

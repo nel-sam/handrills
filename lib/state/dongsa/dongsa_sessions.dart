@@ -22,26 +22,28 @@ enum DongsaStatusFilter {
       };
 }
 
-/// Verbs for the menu's ready-made session: verbs being learned first, then
-/// new ones in bank order (simplest first), then mastered ones to keep them
-/// fresh. Shuffled, so the order differs from one session to the next.
+/// Verbs for the menu's ready-made session, mixed by progress: see
+/// `handrillsStudyMix` for the shares and order.
 List<Dongsa> dongsaTodaysSession(
   DongsaStudyStore store, {
-  int size = 10,
   List<Dongsa> bank = dongsaBank,
   Random? random,
-}) {
-  final rng = random ?? Random();
-  List<Dongsa> withStatus(DongsaProgressStatus status) =>
-      bank.where((verb) => store.statusFor(verb.infinitive) == status).toList();
+}) =>
+    store.session(bank, (verb) => verb.infinitive, random: random);
 
-  return [
-    ...withStatus(DongsaProgressStatus.learning)..shuffle(rng),
-    ...withStatus(DongsaProgressStatus.newVerb),
-    ...withStatus(DongsaProgressStatus.mastered)..shuffle(rng),
-  ].take(size).toList()
-    ..shuffle(rng);
-}
+/// Every one of [verbs], which the learner chose, in rounds shaped like the
+/// ready-made session.
+List<Dongsa> dongsaChosenSession(
+  DongsaStudyStore store,
+  List<Dongsa> verbs, {
+  Random? random,
+}) =>
+    store.session(
+      verbs,
+      (verb) => verb.infinitive,
+      explicit: true,
+      random: random,
+    );
 
 /// Bank verbs in one of [groups] whose progress matches [status].
 List<Dongsa> dongsaMatching(
