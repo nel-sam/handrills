@@ -11,7 +11,7 @@ void main() {
     late Map<String, dynamic> sentBody;
     final client = MockClient((request) async {
       expect(request.method, 'POST');
-      expect(request.url.toString(), 'http://x/api/results');
+      expect(request.url.toString(), 'http://x/api/coach/analyze');
       expect(request.headers['content-type'], startsWith('application/json'));
       sentBody = jsonDecode(request.body) as Map<String, dynamic>;
       return http.Response.bytes(
@@ -35,6 +35,7 @@ void main() {
 
     expect(feedback.feedback, '을/를을 연습하세요.');
     expect(sentBody, {
+      'App': 'handrills',
       'TargetLanguage': 'KR',
       'NativeLanguage': 'ES',
       'Results': [
@@ -55,7 +56,7 @@ void main() {
     });
     await LangCoachService(client: client, baseUrl: 'http://localhost:5030')
         .postResults(const [], nativeLanguage: 'EN');
-    expect(url.toString(), 'http://localhost:5030/api/results');
+    expect(url.toString(), 'http://localhost:5030/api/coach/analyze');
   });
 
   test('a non-2xx status throws with the status code', () async {

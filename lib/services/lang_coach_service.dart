@@ -36,8 +36,9 @@ class LangCoachService {
     required String nativeLanguage,
     String targetLanguage = 'KR',
   }) async {
-    final uri = Uri.parse(baseUrl).resolve('api/results');
+    final uri = Uri.parse(baseUrl).resolve('api/coach/analyze');
     final body = jsonEncode({
+      'App': 'handrills',
       'TargetLanguage': targetLanguage,
       'NativeLanguage': nativeLanguage,
       'Results': [for (final answer in answers) answer.toJson()],

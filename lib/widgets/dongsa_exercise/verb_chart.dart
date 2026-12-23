@@ -15,8 +15,8 @@ class VerbChart extends StatelessWidget {
     final theme = Theme.of(context);
     final forms = dongsaForms(dongsa);
     String answerFor(String tense, {required bool isPositive}) => forms
-        .firstWhere((form) =>
-            form.tenseKey == tense && form.isPositive == isPositive)
+        .firstWhere(
+            (form) => form.tenseKey == tense && form.isPositive == isPositive)
         .answer;
 
     return Scaffold(

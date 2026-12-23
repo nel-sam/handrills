@@ -29,6 +29,8 @@ dependencies:
     path: ../nrs-flutter-lib
 
 dev_dependencies:
+  # The test config fixes the sign-in endpoints with its types.
+  flutter_appauth: ^13.0.0
   flutter_test:
     sdk: flutter
   integration_test:

@@ -2,6 +2,11 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:handrills/hd_themes.dart';
+import 'package:handrills/services/config_service.dart';
+import 'package:handrills/widgets/auth/login_button.dart';
+import 'package:handrills/widgets/settings/settings_page.dart';
+import 'package:nrs_flutter_lib/auth/n_auth_notifier.dart';
+import 'package:nrs_flutter_lib/widgets/n_settings_button.dart';
 import 'package:handrills/widgets/coach/coach.dart';
 import 'package:handrills/widgets/menus/cards/hero_menu_card.dart';
 import 'package:handrills/widgets/menus/cards/square_menu_card.dart';
@@ -13,7 +18,11 @@ import 'package:handrills/widgets/menus/quoting/quoting_menu.dart';
 import 'package:handrills/widgets/menus/dongsa/dongsa_menu.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:handrills/state/config/config_notifier.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/fixed_config_service.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -22,20 +31,32 @@ void main() {
     WidgetTester tester,
     Widget menu, {
     ThemeData? theme,
+    Config config = const Config(),
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    // Above the MaterialApp, as in the app, so pushed pages see them too.
     await tester.pumpWidget(
-      MaterialApp(
-        theme: theme ?? handrillsLightTheme,
-        localizationsDelegates: [
-          MapLocalization.delegate,
-          GlobalWidgetsLocalizations.delegate,
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) =>
+                ConfigNotifier(configService: FixedConfigService(config))
+                  ..load(),
+          ),
+          ChangeNotifierProvider(create: (_) => NAuthNotifier()..load()),
         ],
-        supportedLocales: const [Locale('en', 'US')],
-        home: menu,
+        child: MaterialApp(
+          theme: theme ?? handrillsLightTheme,
+          localizationsDelegates: [
+            MapLocalization.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('en', 'US')],
+          home: menu,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -102,5 +123,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CountingCategoriesMenu), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('main menu: no settings button while accounts are off',
+      (tester) async {
+    await pumpMenu(tester, const MainMenu());
+
+    expect(find.byType(NSettingsButton), findsNothing);
+  });
+
+  testWidgets('main menu: the settings button opens the account settings',
+      (tester) async {
+    await pumpMenu(
+      tester,
+      const MainMenu(),
+      config: const Config(enableAuth: true),
+    );
+
+    await tester.tap(find.byType(NSettingsButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SettingsPage), findsOneWidget);
+    expect(find.byType(LoginButton), findsOneWidget);
   });
 }

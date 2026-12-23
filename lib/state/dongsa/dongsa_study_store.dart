@@ -5,6 +5,8 @@ import 'package:handrills/state/study/study_tuning.dart';
 import 'package:nrs_flutter_lib/study/study_mix.dart';
 import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:nrs_flutter_lib/study/study_selector.dart';
+import 'package:nrs_flutter_lib/study/sync/n_study_sync.dart';
+import 'package:nrs_flutter_lib/study/sync/study_book.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 export 'package:nrs_flutter_lib/study/study_progress.dart'
@@ -18,35 +20,24 @@ class DongsaStudyStore extends ChangeNotifier {
   /// Perfect completions that master a verb.
   static const masteryThreshold = 3;
 
-  static const _completionCountsKey = 'dongsaCompletionCounts';
-  static const _historyKey = 'dongsaHistory';
-
-  /// Verbs shown by older versions, which counted as being learned, and
-  /// when they were last shown, which counts as their last practice.
-  static const _seenVerbsKey = 'dongsaSeenVerbs';
-  static const _lastSeenAtKey = 'dongsaLastSeenAt';
+  /// Where the progress is saved, and its name on the API. Verbs shown by
+  /// older versions counted as being learned, and when they were last shown
+  /// counts as their last practice.
+  static final book = StudyBook(
+    id: 'dongsa',
+    countsKey: 'dongsaCompletionCounts',
+    historyKey: 'dongsaHistory',
+    legacyLearningKey: 'dongsaSeenVerbs',
+    legacyDatesKey: 'dongsaLastSeenAt',
+    rustiness: () => studyMixFor(StudyExercise.dongsa).rustiness,
+  );
 
   final SharedPreferences _preferences;
   final StudyProgressBook _book;
 
   static Future<DongsaStudyStore> load() async {
     final preferences = await SharedPreferences.getInstance();
-    return DongsaStudyStore._(
-      preferences,
-      StudyProgressBook(
-        perfectCounts: StudyProgressBook.decodeCounts(
-          preferences.getString(_completionCountsKey),
-        ),
-        legacyLearning:
-            (preferences.getStringList(_seenVerbsKey) ?? const []).toSet(),
-        legacyDates: StudyProgressBook.decodeDates(
-          preferences.getString(_lastSeenAtKey),
-        ),
-        history: StudyProgressBook.decodeHistory(
-          preferences.getString(_historyKey),
-        ),
-      ),
-    );
+    return DongsaStudyStore._(preferences, book.read(preferences));
   }
 
   ItemProgress progressOf(String infinitive) => _book.progressOf(infinitive);
@@ -68,17 +59,19 @@ class DongsaStudyStore extends ChangeNotifier {
     StudyMix? mix,
     DateTime? at,
   }) async {
+    final when = at ?? DateTime.now();
     final next = progressOf(infinitive).record(
       result,
-      at ?? DateTime.now(),
+      when,
       rustiness: (mix ?? studyMixFor(StudyExercise.dongsa)).rustiness,
     );
     final saved = _book.encodeWith(infinitive, next);
-    if (!await _preferences.setString(_completionCountsKey, saved.counts) ||
-        !await _preferences.setString(_historyKey, saved.history)) {
+    if (!await _preferences.setString(book.countsKey, saved.counts) ||
+        !await _preferences.setString(book.historyKey, saved.history)) {
       throw Exception('Could not save Dongsa progress.');
     }
     _book.put(infinitive, next);
+    await NStudySync.instance?.record(book.id, infinitive, result, when);
     notifyListeners();
     return next;
   }

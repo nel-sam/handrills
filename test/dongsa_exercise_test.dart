@@ -140,7 +140,8 @@ void main() {
     expect(preferences.getString('dongsaHistory'), contains('"r":"h"'));
   });
 
-  testWidgets('Next past an unanswered verb saves a corrected result; going '
+  testWidgets(
+      'Next past an unanswered verb saves a corrected result; going '
       'back saves nothing', (tester) async {
     await pumpExercise(tester);
     final preferences = await SharedPreferences.getInstance();

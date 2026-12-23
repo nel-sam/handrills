@@ -39,6 +39,9 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // flutter_appauth's redirect activity (from nrs_flutter_lib's sign-in);
+        // must match the scheme of the app's NAuthConfig.redirectUrl.
+        manifestPlaceholders["appAuthRedirectScheme"] = "handrills"
     }
 
     signingConfigs {

@@ -7,7 +7,11 @@ import 'package:handrills/widgets/menus/cards/wide_menu_card.dart';
 import 'package:handrills/widgets/menus/dongsa/dongsa_menu.dart';
 import 'package:handrills/widgets/menus/numbers_menu.dart';
 import 'package:handrills/widgets/menus/quoting/quoting_menu.dart';
+import 'package:handrills/state/config/config_notifier.dart';
+import 'package:handrills/widgets/settings/settings_page.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/widgets/n_settings_button.dart';
+import 'package:provider/provider.dart';
 
 class MainMenu extends StatelessWidget {
   const MainMenu({super.key});
@@ -28,25 +32,7 @@ class MainMenu extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                APP_NAME,
-                style: TextStyle(
-                  fontSize: 34,
-                  fontWeight: FontWeight.w900,
-                  height: 1.0,
-                  letterSpacing: -1.0,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '한국어를 배우자',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.primary,
-                ),
-              ),
+              const _MenuHeader(),
               const SizedBox(height: 14),
               HeroMenuCard(
                 transLabel: HD.t('coach'),
@@ -93,6 +79,57 @@ class MainMenu extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _MenuHeader extends StatelessWidget {
+  const _MenuHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final enableAuth = context.select<ConfigNotifier, bool>(
+        (config) => config.state.config.enableAuth);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                APP_NAME,
+                style: TextStyle(
+                  fontSize: 34,
+                  fontWeight: FontWeight.w900,
+                  height: 1.0,
+                  letterSpacing: -1.0,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '한국어를 배우자',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.primary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        // Settings only holds the account for now.
+        if (enableAuth)
+          NSettingsButton(
+            tooltip: HD.t('settings'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+            ),
+          ),
+      ],
     );
   }
 }

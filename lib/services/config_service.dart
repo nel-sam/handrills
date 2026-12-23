@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:handrills/constants.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
+import 'package:nrs_flutter_lib/auth/n_api_client.dart';
 import 'package:nrs_flutter_lib/study/study_mix.dart';
 
 /// Feature switches from the API.
@@ -47,30 +48,23 @@ class ConfigServiceException implements Exception {
 
 class ConfigService {
   ConfigService({http.Client? client, String? baseUrl})
-      : _client = client ?? http.Client(),
-        _baseUrl = baseUrl ?? LANG_COACH_API_HOST;
+      : _api = NApiClient(client: client, baseUrl: baseUrl);
 
-  final http.Client _client;
-  final String _baseUrl;
+  final NApiClient _api;
 
-  void dispose() => _client.close();
+  void dispose() => _api.close();
 
-  // TODO: Send the user's access token once handrills has login, so the API
-  // can return that user's config (see nalelu's ConfigService).
+  /// Sends the access token when the user is logged in, so the API can return
+  /// that user's config.
   Future<Config> getConfig() async {
-    final baseUri = Uri.parse(_baseUrl.endsWith('/') ? _baseUrl : '$_baseUrl/');
     // The app's name gets its study tuning; without it the API sends the
     // config released apps know.
-    final uri = baseUri
-        .resolve('api/config')
-        .replace(queryParameters: {'app': CONFIG_APP_ID});
+    const query = {'app': CONFIG_APP_ID};
+    final uri = _api.uri('api/config', query);
 
     final http.Response response;
     try {
-      response = await _client.get(
-        uri,
-        headers: const {'Accept': 'application/json'},
-      ).timeout(const Duration(seconds: 15));
+      response = await _api.get('api/config', queryParameters: query);
     } on TimeoutException {
       throw ConfigServiceException('GET $uri timed out');
     } on Exception catch (error) {

@@ -127,7 +127,8 @@ void main() {
     expect(row().completedCount, 0);
 
     final menu = tester.widget<DongsaChooseMenu>(find.byType(DongsaChooseMenu));
-    await tester.runAsync(() => menu.store.recordResult('끄다', StudyResult.perfect));
+    await tester
+        .runAsync(() => menu.store.recordResult('끄다', StudyResult.perfect));
     await tester.pump();
 
     expect(row().completedCount, 1);

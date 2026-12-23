@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/auth/n_auth_config.dart';
 
 const AGE_EXERCISE_COUNT = 10;
 const String APP_NAME = "HanDrills";
@@ -16,6 +17,14 @@ const MENU_CARD_LETTER_SPACING = -2.0;
 
 /// Sent to the API config, which returns this app's study tuning.
 const String CONFIG_APP_ID = 'handrills';
+
+/// handrills's OAuth application in Clerk (public client, PKCE).
+const AUTH_CONFIG = NAuthConfig(
+  clientId: '3JQjRB9VcOGDPGiY',
+  redirectUrl: 'handrills://auth/',
+  discoveryUrl:
+      'https://usable-toucan-5530.clerk.accounts.dev/.well-known/openid-configuration',
+);
 
 // Override with: flutter run --dart-define=LANG_COACH_API_HOST=http://localhost:5030
 const String LANG_COACH_API_HOST = String.fromEnvironment(

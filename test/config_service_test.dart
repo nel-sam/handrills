@@ -25,7 +25,8 @@ void main() {
   test('returns typed config values from the endpoint', () async {
     final notifier = notifierFor(MockClient((request) async {
       expect(request.method, 'GET');
-      expect(request.url.toString(), 'https://api.test/api/config?app=handrills');
+      expect(
+          request.url.toString(), 'https://api.test/api/config?app=handrills');
       expect(request.headers.containsKey('Authorization'), isFalse);
       return http.Response(
         jsonEncode({'enableAuth': true, 'anotherSetting': 'value'}),

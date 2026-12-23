@@ -20,6 +20,8 @@ import 'package:nrs_flutter_lib/widgets/n_home_button.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/fixed_config_service.dart';
+
 Widget _exerciseApp(Widget home) => MaterialApp(
       theme: handrillsLightTheme,
       localizationsDelegates: [
@@ -47,35 +49,40 @@ void main() {
 
   testWidgets('shows the main menu with no ad when ads are off',
       (tester) async {
-    await _pumpApp(tester, const HandrillsApp(showAds: false));
+    await _pumpApp(tester,
+        HandrillsApp(showAds: false, configService: FixedConfigService()));
 
     expect(find.byType(MainMenu), findsOneWidget);
     expect(find.byType(AdCard), findsNothing);
   });
 
-  testWidgets('provides the config without waiting for it', (tester) async {
+  testWidgets('waits for the config before the first screen', (tester) async {
     final config = _PendingConfigService();
-    await _pumpApp(tester, HandrillsApp(showAds: false, configService: config));
+    await tester.runAsync(() async {
+      await tester
+          .pumpWidget(HandrillsApp(showAds: false, configService: config));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
 
-    // The menu is up while the config request is still out.
+    // Whether to ask for a login depends on the config.
+    expect(find.byType(MainMenu), findsNothing);
+
+    config.complete(const Config(enableAuth: false));
+    await tester.pumpAndSettle();
     expect(find.byType(MainMenu), findsOneWidget);
     final notifier = Provider.of<ConfigNotifier>(
       tester.element(find.byType(MainMenu)),
       listen: false,
     );
-    expect(notifier.state.isLoaded, isFalse);
-
-    config.complete(const Config(enableAuth: true));
-    await tester.pump();
     expect(notifier.state.isLoaded, isTrue);
-    expect(notifier.state.config.enableAuth, isTrue);
   });
 
   testWidgets('shows the ad once, below the screen', (tester) async {
     // On desktop the ad doesn't load, so no ads plugin is needed.
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    await _pumpApp(tester, const HandrillsApp());
+    await _pumpApp(tester, HandrillsApp(configService: FixedConfigService()));
 
     expect(find.byType(AdCard), findsOneWidget);
     expect(

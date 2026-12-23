@@ -23,7 +23,8 @@ void main() {
     expect(store.completedPracticeCount('가다'), 0);
   });
 
-  test('a verb stays new until it has a result, and masters after three '
+  test(
+      'a verb stays new until it has a result, and masters after three '
       'perfect completions', () async {
     var store = await DongsaStudyStore.load();
 
@@ -103,5 +104,20 @@ void main() {
     });
 
     await expectLater(DongsaStudyStore.load(), throwsFormatException);
+  });
+
+  test('the sync reads and restores the same saved progress', () async {
+    final preferences = await SharedPreferences.getInstance();
+    final store = await DongsaStudyStore.load();
+    await store.recordResult('가다', StudyResult.hinted);
+    expect(DongsaStudyStore.book.read(preferences).items['가다']?.recentResults,
+        [StudyResult.hinted]);
+
+    await DongsaStudyStore.book.write(preferences, {
+      '오다': ItemProgress.none.record(StudyResult.perfect, DateTime.utc(2026)),
+    });
+    final restored = await DongsaStudyStore.load();
+    expect(restored.completedPracticeCount('오다'), 1);
+    expect(restored.completedPracticeCount('가다'), 0);
   });
 }

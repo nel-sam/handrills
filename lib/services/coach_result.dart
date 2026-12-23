@@ -1,7 +1,7 @@
 import 'package:handrills/lang_data/coach/coach_question.dart';
 
 /// One answered question, serialized as an item of the `Results` array
-/// sent to `POST /api/results`.
+/// sent to `POST /api/coach/analyze`.
 class CoachAnswer {
   const CoachAnswer({
     required this.question,
@@ -31,7 +31,7 @@ class CoachAnswer {
       };
 }
 
-/// Response body of `POST /api/results`.
+/// Response body of `POST /api/coach/analyze`.
 class CoachFeedback {
   const CoachFeedback({required this.feedback});
 

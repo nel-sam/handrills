@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:handrills/hd_themes.dart';
 import 'package:handrills/main.dart';
+import 'package:handrills/services/config_service.dart';
+import 'package:handrills/widgets/auth/login_page.dart';
 import 'package:handrills/widgets/keyboard_message/keyboard_message_page.dart';
 import 'package:handrills/widgets/keyboard_message/keyboard_setup_card.dart';
 import 'package:handrills/widgets/keyboard_message/korean_keyboard_preview.dart';
@@ -10,6 +12,8 @@ import 'package:handrills/widgets/menus/main_menu.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/fixed_config_service.dart';
 
 Widget _page({required Future<void> Function() onContinue, ThemeData? theme}) =>
     MaterialApp(
@@ -75,7 +79,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     // The app's LocalJsonLocalization needs real time to load its asset.
     await tester.runAsync(() async {
-      await tester.pumpWidget(const HandrillsApp(showAds: false));
+      await tester.pumpWidget(
+          HandrillsApp(showAds: false, configService: FixedConfigService()));
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();
@@ -92,5 +97,29 @@ void main() {
     expect(find.byType(BackButton), findsNothing);
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getBool('isFirstTime'), isFalse);
+  });
+
+  testWidgets(
+      'with accounts on, first launch asks for a login, then Skip '
+      'opens the menu', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.runAsync(() async {
+      await tester.pumpWidget(HandrillsApp(
+        showAds: false,
+        configService: FixedConfigService(const Config(enableAuth: true)),
+      ));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FilledButton));
+    // The login button's pulse runs twice, then stops.
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsNothing);
+    expect(find.byType(MainMenu), findsOneWidget);
   });
 }
