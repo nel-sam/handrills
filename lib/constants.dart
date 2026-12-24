@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_config.dart';
+import 'package:nrs_flutter_lib/pro/n_pro_config.dart';
 
 const AGE_EXERCISE_COUNT = 10;
 const String APP_NAME = "HanDrills";
@@ -20,6 +21,7 @@ const String CONFIG_APP_ID = 'handrills';
 
 /// handrills's OAuth application in Clerk (public client, PKCE).
 const AUTH_CONFIG = NAuthConfig(
+  app: 'handrills',
   clientId: '3JQjRB9VcOGDPGiY',
   redirectUrl: 'handrills://auth/',
   discoveryUrl:
@@ -31,4 +33,11 @@ const String LANG_COACH_API_HOST = String.fromEnvironment(
   'LANG_COACH_API_HOST',
   defaultValue:
       'https://nrsdev-langapp-api-e9emahf0cefuaegm.westeurope-01.azurewebsites.net/',
+);
+
+/// RevenueCat's public SDK keys for this app (Project settings, API keys).
+/// Empty until RevenueCat is set up: Pro then can't be bought here.
+const PRO_CONFIG = NProConfig(
+  appleApiKey: 'appl_QqJXBeMjjybNOrbsFWCQyZXpiGF',
+  googleApiKey: 'goog_etRSgoCOZaCnNGZoyRwhECyaHvG',
 );
