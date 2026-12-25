@@ -19,14 +19,27 @@ const MENU_CARD_LETTER_SPACING = -2.0;
 /// Sent to the API config, which returns this app's study tuning.
 const String CONFIG_APP_ID = 'handrills';
 
+/// Uses Clerk's development instance instead of production, to go with a
+/// local API (its appsettings.Development.json trusts that instance):
+/// flutter run --dart-define=CLERK_DEV=true --dart-define=LANG_COACH_API_HOST=http://localhost:5030
+const bool CLERK_DEV = bool.fromEnvironment('CLERK_DEV');
+
 /// handrills's OAuth application in Clerk (public client, PKCE).
-const AUTH_CONFIG = NAuthConfig(
-  app: 'handrills',
-  clientId: '3JQjRB9VcOGDPGiY',
-  redirectUrl: 'handrills://auth/',
-  discoveryUrl:
-      'https://usable-toucan-5530.clerk.accounts.dev/.well-known/openid-configuration',
-);
+const AUTH_CONFIG = CLERK_DEV
+    ? NAuthConfig(
+        app: 'handrills',
+        clientId: '3JQjRB9VcOGDPGiY',
+        redirectUrl: 'handrills://auth/',
+        discoveryUrl:
+            'https://usable-toucan-5530.clerk.accounts.dev/.well-known/openid-configuration',
+      )
+    : NAuthConfig(
+        app: 'handrills',
+        clientId: 'HmSbWdguj6rbcnzP',
+        redirectUrl: 'handrills://auth/',
+        discoveryUrl:
+            'https://clerk.nelsonsamayoa.com/.well-known/openid-configuration',
+      );
 
 // Override with: flutter run --dart-define=LANG_COACH_API_HOST=http://localhost:5030
 const String LANG_COACH_API_HOST = String.fromEnvironment(
