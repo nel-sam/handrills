@@ -2,7 +2,7 @@ name: handrills
 description: An app for learning Korean.
 
 publish_to: 'none'
-version: 1.5.0+150
+version: 1.5.0+151
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
