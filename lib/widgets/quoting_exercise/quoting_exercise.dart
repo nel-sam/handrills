@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/lang_data/quoting/quoting_forms.dart';
 import 'package:handrills/lang_data/quoting/quoting_scenes.dart';
+import 'package:handrills/state/guidance_flags.dart';
 import 'package:handrills/state/quoting/quoting_exercise_state.dart';
 import 'package:handrills/state/quoting/quoting_scene_picker.dart';
 import 'package:handrills/state/quoting/quoting_session.dart';
@@ -43,6 +44,10 @@ class _QuotingExerciseState extends State<QuotingExercise> {
           percentCorrect: widget.store.percentCorrect,
         ),
   );
+
+  /// Until the guide has been opened once, each session starts with the tip
+  /// about it. It goes away when the learner starts answering or moves on.
+  bool _showGuideTip = !GuidanceFlags.quotingGuideOpened;
 
   @override
   void dispose() {
@@ -87,6 +92,8 @@ class _QuotingExerciseState extends State<QuotingExercise> {
                     key: ValueKey('quoting-state-${_session.currentIndex}'),
                     state: _session.activeState,
                     showTranslations: widget.store.showTranslations,
+                    showGuideTip: _showGuideTip,
+                    onGuideTipDone: _hideGuideTip,
                     canGoPrevious: _session.canGoPrevious,
                     isLast: _session.isLast,
                     onPrevious: () => _changeQuestion(_session.setPrevious),
@@ -160,7 +167,12 @@ class _QuotingExerciseState extends State<QuotingExercise> {
     _changeQuestion(_session.setNext);
   }
 
+  void _hideGuideTip() {
+    if (_showGuideTip) setState(() => _showGuideTip = false);
+  }
+
   void _changeQuestion(VoidCallback changeQuestion) {
+    _hideGuideTip();
     FocusManager.instance.primaryFocus?.unfocus();
     changeQuestion();
   }

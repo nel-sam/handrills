@@ -8,10 +8,12 @@ import 'package:handrills/lang_data/quoting/quote_type.dart';
 import 'package:handrills/lang_data/quoting/quoting_forms.dart';
 import 'package:handrills/lang_data/quoting/quoting_scene.dart';
 import 'package:handrills/lang_data/quoting/quoting_scenes.dart';
+import 'package:handrills/state/guidance_flags.dart';
 import 'package:handrills/state/quoting/quoting_scene_picker.dart';
 import 'package:handrills/state/quoting/quoting_study_store.dart';
 import 'package:handrills/widgets/menus/quoting/quoting_menu.dart';
 import 'package:handrills/widgets/quoting_exercise/quoting_exercise.dart';
+import 'package:handrills/widgets/quoting_guide/quoting_guide.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
@@ -168,6 +170,28 @@ void main() {
       expect(store.answerCount(scene.combo), 1);
     });
 
+    testWidgets('the info button opens the guide and keeps the answer',
+        (tester) async {
+      final scene = sceneById('quote_scene_13');
+      final store = await pumpExercise(tester, scene);
+      await tester.enterText(find.byType(TextField), '먹');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('quoting-guide-button')));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuotingGuide), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuotingGuide), findsNothing);
+      expect(find.text('1 / 10'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        '먹',
+      );
+      expect(store.answerCount(scene.combo), 0);
+    });
+
     testWidgets('lays out in dark mode without overflow', (tester) async {
       await pumpExercise(
         tester,
@@ -178,6 +202,60 @@ void main() {
           .tap(find.byKey(const ValueKey('quoting-translation-toggle')));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('guide tip', () {
+    final guideTip = find.text('Tap here to learn about quoting');
+    final answerTip = find.text('Tap here and type your answer');
+
+    setUp(GuidanceFlags.load);
+    tearDown(GuidanceFlags.reset);
+
+    testWidgets('opens the guide, then never shows again', (tester) async {
+      await pumpExercise(tester, sceneById('quote_scene_13'));
+      expect(guideTip, findsOneWidget);
+      expect(answerTip, findsNothing);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(guideTip);
+      await tester.pumpAndSettle();
+      expect(find.byType(QuotingGuide), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+      expect(guideTip, findsNothing);
+      expect(answerTip, findsOneWidget);
+
+      // A new session.
+      await tester.pumpWidget(const SizedBox());
+      await pumpExercise(tester, sceneById('quote_scene_13'));
+      expect(guideTip, findsNothing);
+    });
+
+    testWidgets('goes away on answering, and is back next session',
+        (tester) async {
+      await pumpExercise(tester, sceneById('quote_scene_13'));
+      await tester.tap(find.byType(TextField));
+      await tester.pumpAndSettle();
+      expect(guideTip, findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpExercise(tester, sceneById('quote_scene_13'));
+      expect(guideTip, findsOneWidget);
+    });
+
+    testWidgets('goes away on Next and stays away on Previous', (tester) async {
+      await pumpExercise(tester, sceneById('quote_scene_13'));
+      await tester.ensureVisible(find.text('Next'));
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(guideTip, findsNothing);
+
+      await tester.ensureVisible(find.byIcon(Icons.skip_previous));
+      await tester.tap(find.byIcon(Icons.skip_previous));
+      await tester.pumpAndSettle();
+      expect(find.text('1 / 10'), findsOneWidget);
+      expect(guideTip, findsNothing);
     });
   });
 

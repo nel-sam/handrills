@@ -1,3 +1,4 @@
+import 'package:handrills/lang_data/quoting/quote_type.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A small label above the scene: what kind of sentence it is, or its time.
@@ -14,6 +15,13 @@ class QuotingTag extends StatelessWidget {
 
   /// Primary colors instead of the soft secondary ones.
   final bool isBold;
+
+  static IconData typeIcon(QuoteType type) => switch (type) {
+        QuoteType.statement => Icons.chat_bubble_outline,
+        QuoteType.question => Icons.help_outline,
+        QuoteType.command => Icons.campaign_outlined,
+        QuoteType.proposal => Icons.group_outlined,
+      };
 
   @override
   Widget build(BuildContext context) {

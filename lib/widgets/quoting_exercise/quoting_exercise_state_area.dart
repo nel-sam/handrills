@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/lang_data/quoting/quote_tense.dart';
 import 'package:handrills/lang_data/quoting/quote_type.dart';
+import 'package:handrills/state/guidance_flags.dart';
 import 'package:handrills/state/quoting/quoting_exercise_state.dart';
+import 'package:handrills/widgets/quoting_exercise/quoting_guide_tip.dart';
 import 'package:handrills/widgets/quoting_exercise/quoting_scene_view.dart';
 import 'package:handrills/widgets/quoting_exercise/quoting_speech_bubble.dart';
 import 'package:handrills/widgets/quoting_exercise/quoting_tag.dart';
+import 'package:handrills/widgets/quoting_guide/quoting_guide.dart';
 import 'package:handrills/widgets/shared/exercise_actions.dart';
 import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +22,8 @@ class QuotingExerciseStateArea extends StatefulWidget {
     super.key,
     required this.state,
     required this.showTranslations,
+    required this.showGuideTip,
+    required this.onGuideTipDone,
     required this.canGoPrevious,
     required this.isLast,
     required this.onPrevious,
@@ -27,6 +34,10 @@ class QuotingExerciseStateArea extends StatefulWidget {
 
   final QuotingExerciseState state;
   final bool showTranslations;
+  final bool showGuideTip;
+
+  /// Called when the learner opens the guide or starts answering.
+  final VoidCallback onGuideTipDone;
   final bool canGoPrevious;
   final bool isLast;
   final VoidCallback onPrevious;
@@ -50,8 +61,27 @@ class _QuotingExerciseStateAreaState extends State<QuotingExerciseStateArea> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildTags(),
-        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(child: _buildTags()),
+            IconButton(
+              key: const ValueKey('quoting-guide-button'),
+              onPressed: _openGuide,
+              tooltip: HD.t('quoting_guide'),
+              icon: const Icon(Icons.info_outline),
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ],
+        ),
+        if (widget.showGuideTip)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: QuotingGuideTip(onTap: _openGuide),
+            ),
+          ),
+        const SizedBox(height: 4),
         QuotingSpeechBubble(
           speakerName: scene.speaker.name,
           quote: scene.quote,
@@ -71,6 +101,9 @@ class _QuotingExerciseStateAreaState extends State<QuotingExerciseStateArea> {
           correctValues: state.correctAnswers,
           onChanged: widget.onAnswerChanged,
           onHintUsed: widget.onHintUsed,
+          onFocused: widget.onGuideTipDone,
+          // One tip at a time: this one follows the guide's.
+          showTip: !widget.showGuideTip,
           scrollPadding: HdUniversalTextInputWrapper.revealActionsBelow,
           beckon: true,
         ),
@@ -87,6 +120,15 @@ class _QuotingExerciseStateAreaState extends State<QuotingExerciseStateArea> {
     );
   }
 
+  void _openGuide() {
+    unawaited(GuidanceFlags.markQuotingGuideOpened());
+    widget.onGuideTipDone();
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const QuotingGuide()),
+    );
+  }
+
   /// The kind of sentence, and its time when it has one: commands and
   /// proposals are always about now.
   Widget _buildTags() {
@@ -99,7 +141,7 @@ class _QuotingExerciseStateAreaState extends State<QuotingExerciseStateArea> {
       children: [
         QuotingTag(
           key: const ValueKey('quoting-type-tag'),
-          icon: _typeIcon(combo.type),
+          icon: QuotingTag.typeIcon(combo.type),
           label: HD.t(combo.type.labelKey),
           isBold: true,
         ),
@@ -112,13 +154,6 @@ class _QuotingExerciseStateAreaState extends State<QuotingExerciseStateArea> {
       ],
     );
   }
-
-  static IconData _typeIcon(QuoteType type) => switch (type) {
-        QuoteType.statement => Icons.chat_bubble_outline,
-        QuoteType.question => Icons.help_outline,
-        QuoteType.command => Icons.campaign_outlined,
-        QuoteType.proposal => Icons.group_outlined,
-      };
 
   static IconData _tenseIcon(QuoteTense tense) => switch (tense) {
         QuoteTense.past => Icons.history,
