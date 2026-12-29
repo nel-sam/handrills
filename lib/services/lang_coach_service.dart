@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:handrills/constants.dart';
 import 'package:handrills/services/coach_result.dart';
 import 'package:http/http.dart' as http;
+import 'package:nrs_flutter_lib/auth/n_api_client.dart';
 
 class LangCoachException implements Exception {
   LangCoachException(this.message, {this.statusCode});
@@ -16,16 +16,15 @@ class LangCoachException implements Exception {
   String toString() => statusCode == null ? message : '$message ($statusCode)';
 }
 
-/// Talks to the language coach API.
+/// Talks to the language coach API. Requests carry the login, so the API can
+/// apply the user's own daily limit and history.
 class LangCoachService {
   LangCoachService({http.Client? client, String? baseUrl})
-      : client = client ?? http.Client(),
-        baseUrl = baseUrl ?? LANG_COACH_API_HOST;
+      : _api = NApiClient(client: client, baseUrl: baseUrl);
 
-  final http.Client client;
-  final String baseUrl;
+  final NApiClient _api;
 
-  void dispose() => client.close();
+  void dispose() => _api.close();
 
   /// Sends the user's answers and returns the coach's written feedback.
   /// [nativeLanguage] is the language the feedback should be written in,
@@ -36,39 +35,30 @@ class LangCoachService {
     required String nativeLanguage,
     String targetLanguage = 'KR',
   }) async {
-    final uri = Uri.parse(baseUrl).resolve('api/coach/analyze');
-    final body = jsonEncode({
+    const path = 'api/coach/analyze';
+    final body = {
       'App': 'handrills',
       'TargetLanguage': targetLanguage,
       'NativeLanguage': nativeLanguage,
       'Results': [for (final answer in answers) answer.toJson()],
-    });
+    };
 
     final decoded = await _send(
-      () => client.post(uri, headers: _headers, body: body),
-      timeout: const Duration(seconds: 60),
+      () => _api.post(path, body: body, timeout: const Duration(seconds: 60)),
     );
     if (decoded is! Map<String, dynamic>) {
-      throw LangCoachException('POST $uri: expected a JSON object');
+      throw LangCoachException('POST $path: expected a JSON object');
     }
     return CoachFeedback.fromJson(decoded);
   }
 
-  static const _headers = {
-    'Accept': 'application/json',
-    'Content-Type': 'application/json',
-  };
-
-  /// Runs [request], enforces a timeout, checks for a 2xx status and decodes
-  /// the UTF-8 JSON body, so connection errors and bad statuses all surface
+  /// Runs [request] (which has its own timeout), checks for a 2xx status and
+  /// decodes the UTF-8 JSON body, so connection errors and bad statuses all surface
   /// as a [LangCoachException].
-  Future<dynamic> _send(
-    Future<http.Response> Function() request, {
-    required Duration timeout,
-  }) async {
+  Future<dynamic> _send(Future<http.Response> Function() request) async {
     final http.Response response;
     try {
-      response = await request().timeout(timeout);
+      response = await request();
     } on Exception {
       throw LangCoachException('Could not reach the server');
     }

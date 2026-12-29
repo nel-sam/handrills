@@ -25,7 +25,7 @@ class AccountSection extends StatelessWidget {
         failed: HD.t('account_action_failed'),
         getPro: HD.t('get_pro'),
         proActive: HD.t('pro_active'),
-        cloudBackupPro: HD.t('cloud_backup_pro'),
+        loginBackupHint: HD.t('login_backup_hint'),
       ),
     );
   }

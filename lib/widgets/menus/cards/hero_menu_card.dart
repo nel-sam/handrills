@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:handrills/constants.dart';
 import 'package:handrills/widgets/menus/cards/menu_arrow_circle.dart';
@@ -21,6 +23,9 @@ class HeroMenuCard extends StatelessWidget {
   final String label;
   final String imageAssetPath;
   final VoidCallback onTap;
+
+  /// Keeps the card from taking over the menu on tablets.
+  static const _maxHeight = 340.0;
 
   @override
   Widget build(BuildContext context) {
@@ -46,11 +51,18 @@ class HeroMenuCard extends StatelessWidget {
           borderRadius: borderRadius,
           clipBehavior: Clip.antiAlias,
           child: SizedBox(
-            height: w * 0.7,
+            height: math.min(w * 0.7, _maxHeight),
             child: Stack(
               fit: StackFit.expand,
               children: [
-                SvgPicture.asset(imageAssetPath, fit: BoxFit.cover),
+                SvgPicture.asset(
+                  imageAssetPath,
+                  fit: BoxFit.cover,
+                  // Cuts off the clouds, which would end up behind the title.
+                  alignment: w * 0.7 > _maxHeight
+                      ? Alignment.bottomCenter
+                      : Alignment.center,
+                ),
                 ColoredBox(
                   color: colorScheme.inverseSurface.withValues(alpha: 0.35),
                 ),

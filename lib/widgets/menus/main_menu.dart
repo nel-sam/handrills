@@ -44,27 +44,21 @@ class MainMenu extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: SquareMenuCard(
-                        transLabel: HD.t('numbersExercise'),
-                        label: '숫자',
-                        watermarkChar: '숫',
-                        onTap: () => _open(context, const NumbersMenu()),
-                      ),
+                    child: SquareMenuCard(
+                      transLabel: HD.t('numbersExercise'),
+                      label: '숫자',
+                      watermarkChar: '숫',
+                      onTap: () => _open(context, const NumbersMenu()),
                     ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: SquareMenuCard(
-                        transLabel: HD.t('verbs'),
-                        label: '동사',
-                        watermarkChar: '동',
-                        isBoldMode: true,
-                        onTap: () => _open(context, const DongsaMenu()),
-                      ),
+                    child: SquareMenuCard(
+                      transLabel: HD.t('verbs'),
+                      label: '동사',
+                      watermarkChar: '동',
+                      isBoldMode: true,
+                      onTap: () => _open(context, const DongsaMenu()),
                     ),
                   ),
                 ],

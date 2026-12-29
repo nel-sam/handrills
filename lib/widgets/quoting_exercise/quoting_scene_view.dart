@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:handrills/lang_data/quoting/quoting_pose.dart';
 import 'package:handrills/lang_data/quoting/quoting_scene.dart';
@@ -19,42 +21,59 @@ class QuotingSceneView extends StatelessWidget {
   static const _speakerLeft = 14.0;
   static const _listenerLeft = 58.0;
 
+  /// Leaves room for the answer and the buttons on tablets.
+  static const _maxHeight = 360.0;
+
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
-      child: AspectRatio(
-        aspectRatio: _artWidth / _artHeight,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final scale = constraints.maxWidth / _artWidth;
-            return Stack(
-              children: [
-                Positioned.fill(
-                  child: SvgPicture.asset(
-                    scene.background.assetPath,
-                    fit: BoxFit.fill,
-                  ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final fullHeight = constraints.maxWidth * _artHeight / _artWidth;
+          // Cuts off the top: the characters stand at the bottom.
+          return Align(
+            alignment: Alignment.bottomCenter,
+            heightFactor: math.min(1, _maxHeight / fullHeight),
+            child: _scene(),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _scene() {
+    return AspectRatio(
+      aspectRatio: _artWidth / _artHeight,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final scale = constraints.maxWidth / _artWidth;
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: SvgPicture.asset(
+                  scene.background.assetPath,
+                  fit: BoxFit.fill,
                 ),
-                _character(
-                  key: const ValueKey('quoting-speaker'),
-                  assetPath: scene.speaker.assetPath(
-                    QuotingPose.speakerPose(scene.type),
-                  ),
-                  left: _speakerLeft * scale,
-                  scale: scale,
+              ),
+              _character(
+                key: const ValueKey('quoting-speaker'),
+                assetPath: scene.speaker.assetPath(
+                  QuotingPose.speakerPose(scene.type),
                 ),
-                _character(
-                  key: const ValueKey('quoting-listener'),
-                  assetPath: scene.listener.assetPath(QuotingPose.listen),
-                  left: _listenerLeft * scale,
-                  scale: scale,
-                  flip: true,
-                ),
-              ],
-            );
-          },
-        ),
+                left: _speakerLeft * scale,
+                scale: scale,
+              ),
+              _character(
+                key: const ValueKey('quoting-listener'),
+                assetPath: scene.listener.assetPath(QuotingPose.listen),
+                left: _listenerLeft * scale,
+                scale: scale,
+                flip: true,
+              ),
+            ],
+          );
+        },
       ),
     );
   }

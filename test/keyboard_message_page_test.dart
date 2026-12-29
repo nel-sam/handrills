@@ -55,6 +55,14 @@ void main() {
     expect(continued, isTrue);
   });
 
+  testWidgets('does not mention Android on iOS', (tester) async {
+    await tester.pumpWidget(_page(onContinue: () async {}));
+    await tester.pumpAndSettle();
+
+    expect(find.text('iPhone & iPad'), findsOneWidget);
+    expect(find.textContaining('Android'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   for (final (name, theme) in [
     ('light', handrillsLightTheme),
     ('dark', handrillsDarkTheme),

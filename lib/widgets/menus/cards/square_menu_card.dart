@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:handrills/constants.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +22,7 @@ class SquareMenuCard extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  /// Defaults to the card's width.
+  /// Defaults to the card's width, up to 200.
   final double? height;
   final String? watermarkChar;
 
@@ -55,7 +57,7 @@ class SquareMenuCard extends StatelessWidget {
             onTap: onTap,
             child: SizedBox(
               width: double.infinity,
-              height: height ?? w,
+              height: height ?? math.min(w, 200),
               child: Stack(
                 children: [
                   if (watermarkChar != null)

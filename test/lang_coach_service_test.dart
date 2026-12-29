@@ -1,12 +1,57 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:handrills/services/coach_result.dart';
 import 'package:handrills/services/lang_coach_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+const _secureStorageChannel =
+    MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+
+/// Puts [tokens] in the phone's secure storage; empty means logged out.
+void _storeTokens(Map<String, String> tokens) =>
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      _secureStorageChannel,
+      (call) async =>
+          call.method == 'read' ? tokens[(call.arguments as Map)['key']] : null,
+    );
+
+/// An unsigned token that expires in an hour.
+String _accessToken() {
+  String part(Object json) =>
+      base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
+  final expires = DateTime.now().add(const Duration(hours: 1));
+  return '${part({'alg': 'none'})}.'
+      '${part({'exp': expires.millisecondsSinceEpoch ~/ 1000})}.x';
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() => _storeTokens({}));
+  tearDown(() => TestDefaultBinaryMessengerBinding
+      .instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(_secureStorageChannel, null));
+
+  test('sends the login only when logged in', () async {
+    final sent = <String?>[];
+    final client = MockClient((request) async {
+      sent.add(request.headers['Authorization']);
+      return http.Response('{"feedback":""}', 200);
+    });
+    final service = LangCoachService(client: client, baseUrl: 'http://x');
+
+    await service.postResults(const [], nativeLanguage: 'EN');
+    final token = _accessToken();
+    _storeTokens({'access_token': token, 'refresh_token': 'r'});
+    await service.postResults(const [], nativeLanguage: 'EN');
+
+    expect(sent, [null, 'Bearer $token']);
+  });
+
   test('postResults sends Korean results and parses the feedback', () async {
     late Map<String, dynamic> sentBody;
     final client = MockClient((request) async {

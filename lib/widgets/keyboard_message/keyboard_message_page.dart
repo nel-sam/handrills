@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:handrills/constants.dart';
 import 'package:handrills/widgets/keyboard_message/keyboard_setup_card.dart';
 import 'package:handrills/widgets/keyboard_message/korean_keyboard_preview.dart';
@@ -83,14 +85,18 @@ class KeyboardMessagePage extends StatelessWidget {
                                   uri: _iosUrl,
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: KeyboardSetupCard(
-                                  title: 'Android',
-                                  subtitle: instructionsButtonText,
-                                  uri: _androidUrl,
+                              // App Review rejects mentions of Android in the iOS app.
+                              if (defaultTargetPlatform !=
+                                  TargetPlatform.iOS) ...[
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: KeyboardSetupCard(
+                                    title: 'Android',
+                                    subtitle: instructionsButtonText,
+                                    uri: _androidUrl,
+                                  ),
                                 ),
-                              ),
+                              ],
                             ],
                           ),
                         ],
