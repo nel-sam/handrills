@@ -9,7 +9,7 @@ import 'package:nrs_flutter_lib/study/study_mix.dart';
 
 /// Feature switches from the API.
 class Config {
-  const Config({this.enableAuth = false, this.studyMix});
+  const Config({this.enableAuth = true, this.studyMix});
 
   factory Config.fromJson(Map<String, dynamic> json) {
     final enableAuth = json['enableAuth'];
@@ -22,6 +22,8 @@ class Config {
     );
   }
 
+  /// On unless the API turns accounts off: an API that is down or slow must
+  /// not hide the login and Settings.
   final bool enableAuth;
 
   /// This app's study tuning, or null to keep the local tuning file's.

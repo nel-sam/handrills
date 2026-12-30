@@ -15,11 +15,11 @@ void main() {
     return notifier;
   }
 
-  test('starts unloaded with auth off', () {
+  test('starts unloaded with auth on', () {
     final notifier =
         notifierFor(MockClient((_) async => http.Response('', 500)));
     expect(notifier.state.isLoaded, isFalse);
-    expect(notifier.state.config.enableAuth, isFalse);
+    expect(notifier.state.config.enableAuth, isTrue);
   });
 
   test('returns typed config values from the endpoint', () async {
@@ -59,24 +59,24 @@ void main() {
 
   test('falls back when enableAuth has an invalid value', () async {
     final notifier = notifierFor(MockClient(
-      (_) async => http.Response(jsonEncode({'enableAuth': 'true'}), 200),
+      (_) async => http.Response(jsonEncode({'enableAuth': 'false'}), 200),
     ));
 
     await notifier.load();
 
     expect(notifier.state.isLoaded, isTrue);
-    expect(notifier.state.config.enableAuth, isFalse);
+    expect(notifier.state.config.enableAuth, isTrue);
     expect(notifier.state.loadError, isNotNull);
   });
 
-  test('falls back to disabled auth when the endpoint fails', () async {
+  test('keeps auth on when the endpoint fails', () async {
     final notifier =
         notifierFor(MockClient((_) async => http.Response('', 503)));
 
     await notifier.load();
 
     expect(notifier.state.isLoaded, isTrue);
-    expect(notifier.state.config.enableAuth, isFalse);
+    expect(notifier.state.config.enableAuth, isTrue);
     expect(notifier.state.loadError, isNotNull);
   });
 

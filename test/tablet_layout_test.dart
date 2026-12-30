@@ -1,15 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:handrills/constants.dart';
 import 'package:handrills/main.dart';
 import 'package:handrills/services/config_service.dart';
 import 'package:handrills/widgets/menus/cards/hero_menu_card.dart';
 import 'package:handrills/widgets/menus/main_menu.dart';
 import 'package:handrills/widgets/menus/cards/wide_menu_card.dart';
+import 'package:nrs_flutter_lib/pro/n_pro_notifier.dart';
+import 'package:nrs_flutter_lib/widgets/n_pro_banner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _LocalConfigService extends ConfigService {
   @override
-  Future<Config> getConfig() async => const Config();
+  Future<Config> getConfig() async => const Config(enableAuth: false);
 }
 
 /// Opens the main menu on a screen of [size] logical pixels.
@@ -31,6 +34,10 @@ Future<void> _openMenu(WidgetTester tester, Size size,
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({'isFirstTime': false}));
 
+  // Most users don't have Pro, so the menu has its banner.
+  setUp(() => NProNotifier.instance = NProNotifier(config: PRO_CONFIG));
+  tearDown(() => NProNotifier.instance = null);
+
   // iPad Pro 13", iPad Pro 11" and iPad mini.
   for (final size in const [
     Size(1032, 1376),
@@ -43,12 +50,13 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(tester.getSize(find.byType(MainMenu)).width, closeTo(688, 0.1));
+      expect(tester.getSize(find.byType(NProBanner)).height, greaterThan(0));
       final menu = tester.getRect(find.byType(MainMenu));
       expect(menu.left, closeTo(0, 0.1));
       expect(menu.width, closeTo(size.width, 0.1));
       expect(tester.getRect(find.byType(HeroMenuCard)).height,
           lessThan(size.height * 0.4));
-      expect(tester.getRect(find.byType(WideMenuCard)).bottom,
+      expect(tester.getRect(find.byType(WideMenuCard).last).bottom,
           lessThan(size.height));
     });
   }

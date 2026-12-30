@@ -1,5 +1,7 @@
 import 'package:handrills/constants.dart';
 import 'package:handrills/hd_helpers.dart';
+import 'package:handrills/lang_data/particles/particle_course.dart';
+import 'package:handrills/widgets/auth/pro_pages.dart';
 import 'package:handrills/widgets/coach/coach.dart';
 import 'package:handrills/widgets/menus/cards/hero_menu_card.dart';
 import 'package:handrills/widgets/menus/cards/square_menu_card.dart';
@@ -11,6 +13,8 @@ import 'package:handrills/state/config/config_notifier.dart';
 import 'package:handrills/widgets/reference_guides/reference_guides_page.dart';
 import 'package:handrills/widgets/settings/settings_page.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/spotlight/n_spotlight_patterns_page.dart';
+import 'package:nrs_flutter_lib/widgets/n_pro_banner.dart';
 import 'package:nrs_flutter_lib/widgets/n_reference_row_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_settings_button.dart';
 import 'package:provider/provider.dart';
@@ -36,6 +40,15 @@ class MainMenu extends StatelessWidget {
             children: [
               const _MenuHeader(),
               const SizedBox(height: 14),
+              NProBanner(
+                title: HD.t('pro_banner'),
+                benefits: [
+                  HD.t('pro_benefit_coach'),
+                  HD.t('pro_benefit_no_ads'),
+                ],
+                failed: HD.t('account_action_failed'),
+                proPages: proPages,
+              ),
               HeroMenuCard(
                 transLabel: HD.t('coach'),
                 label: '코치',
@@ -72,10 +85,27 @@ class MainMenu extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              WideMenuCard(
-                transLabel: HD.t('quotingExercise'),
-                label: '인용',
-                onTap: () => _open(context, const QuotingMenu()),
+              Row(
+                children: [
+                  Expanded(
+                    child: WideMenuCard(
+                      transLabel: HD.t('quotingExercise'),
+                      label: '인용',
+                      onTap: () => _open(context, const QuotingMenu()),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: WideMenuCard(
+                      transLabel: HD.t('spotlight_menu'),
+                      label: '조사',
+                      onTap: () => _open(
+                        context,
+                        const NSpotlightPatternsPage(course: particleCourse),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

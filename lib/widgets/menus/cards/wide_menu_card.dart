@@ -51,17 +51,22 @@ class WideMenuCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            transLabel,
-                            maxLines: 1,
-                            style: TextStyle(
-                              color: colorScheme.onPrimaryContainer,
-                              fontWeight: FontWeight.bold,
-                              fontSize: titleSize,
-                              letterSpacing: MENU_CARD_LETTER_SPACING,
+                        SizedBox(
+                          // A long label shrinks, but the card doesn't.
+                          height: MediaQuery.textScalerOf(context)
+                              .scale(titleSize * 1.2),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              transLabel,
+                              maxLines: 1,
+                              style: TextStyle(
+                                color: colorScheme.onPrimaryContainer,
+                                fontWeight: FontWeight.bold,
+                                fontSize: titleSize,
+                                letterSpacing: MENU_CARD_LETTER_SPACING,
+                              ),
                             ),
                           ),
                         ),

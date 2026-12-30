@@ -53,4 +53,10 @@
             android:value="2" />
     </application>
   <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
+    <queries>
+        <!-- The voices that read sentences aloud. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+    </queries>
 </manifest>

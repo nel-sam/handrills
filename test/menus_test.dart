@@ -5,6 +5,7 @@ import 'package:handrills/hd_themes.dart';
 import 'package:handrills/services/config_service.dart';
 import 'package:handrills/widgets/auth/login_button.dart';
 import 'package:handrills/widgets/settings/settings_page.dart';
+import 'package:nrs_flutter_lib/spotlight/n_spotlight_patterns_page.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_notifier.dart';
 import 'package:nrs_flutter_lib/widgets/n_settings_button.dart';
 import 'package:handrills/widgets/coach/coach.dart';
@@ -105,10 +106,24 @@ void main() {
   testWidgets('main menu: Quoting card opens the quoting menu', (tester) async {
     await pumpMenu(tester, const MainMenu());
 
-    await tester.scrollUntilVisible(find.byType(WideMenuCard), 100);
-    await tester.tap(find.byType(WideMenuCard));
+    await tester.scrollUntilVisible(find.text('인용'), 100);
+    await tester.tap(find.text('인용'));
     await tester.pumpAndSettle();
     expect(find.byType(QuotingMenu), findsOneWidget);
+  });
+
+  testWidgets('main menu: Particles card opens the patterns', (tester) async {
+    await pumpMenu(tester, const MainMenu());
+
+    // The cards beside each other line up, whatever their labels.
+    expect(
+      tester.getSize(find.byType(WideMenuCard).first),
+      tester.getSize(find.byType(WideMenuCard).last),
+    );
+    await tester.scrollUntilVisible(find.text('조사'), 100);
+    await tester.tap(find.text('조사'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NSpotlightPatternsPage), findsOneWidget);
   });
 
   testWidgets('numbers menu: time and age tiles, counting row', (tester) async {
@@ -127,18 +142,18 @@ void main() {
 
   testWidgets('main menu: no settings button while accounts are off',
       (tester) async {
-    await pumpMenu(tester, const MainMenu());
+    await pumpMenu(
+      tester,
+      const MainMenu(),
+      config: const Config(enableAuth: false),
+    );
 
     expect(find.byType(NSettingsButton), findsNothing);
   });
 
   testWidgets('main menu: the settings button opens the account settings',
       (tester) async {
-    await pumpMenu(
-      tester,
-      const MainMenu(),
-      config: const Config(enableAuth: true),
-    );
+    await pumpMenu(tester, const MainMenu());
 
     await tester.tap(find.byType(NSettingsButton));
     await tester.pumpAndSettle();
