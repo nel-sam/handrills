@@ -14,6 +14,7 @@ import 'package:handrills/state/quoting/quoting_study_store.dart';
 import 'package:handrills/widgets/menus/quoting/quoting_menu.dart';
 import 'package:handrills/widgets/quoting_exercise/quoting_exercise.dart';
 import 'package:handrills/widgets/quoting_guide/quoting_guide.dart';
+import 'package:handrills/widgets/shared/hd_chart_button.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
@@ -163,21 +164,21 @@ void main() {
       final scene = sceneById('quote_scene_29');
       final store = await pumpExercise(tester, scene);
 
-      await tester.tap(find.text('Next'));
+      await tester.tap(find.byTooltip('Next'));
       await tester.pumpAndSettle();
 
       expect(find.text('2 / 10'), findsOneWidget);
       expect(store.answerCount(scene.combo), 1);
     });
 
-    testWidgets('the info button opens the guide and keeps the answer',
+    testWidgets('the button row opens the guide and keeps the answer',
         (tester) async {
       final scene = sceneById('quote_scene_13');
       final store = await pumpExercise(tester, scene);
       await tester.enterText(find.byType(TextField), '먹');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('quoting-guide-button')));
+      await tester.tap(find.byType(HdChartButton));
       await tester.pumpAndSettle();
       expect(find.byType(QuotingGuide), findsOneWidget);
 
@@ -232,6 +233,21 @@ void main() {
       expect(guideTip, findsNothing);
     });
 
+    testWidgets('the guide button also stops the tip', (tester) async {
+      await pumpExercise(tester, sceneById('quote_scene_13'));
+      final tip = tester.getRect(guideTip);
+      final button = tester.getRect(find.byType(HdChartButton));
+      expect(tip.bottom, lessThanOrEqualTo(button.top));
+
+      await tester.tap(find.byType(HdChartButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuotingGuide), findsOneWidget);
+      expect(GuidanceFlags.quotingGuideOpened, isTrue);
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+      expect(guideTip, findsNothing);
+    });
+
     testWidgets('goes away on answering, and is back next session',
         (tester) async {
       await pumpExercise(tester, sceneById('quote_scene_13'));
@@ -246,8 +262,8 @@ void main() {
 
     testWidgets('goes away on Next and stays away on Previous', (tester) async {
       await pumpExercise(tester, sceneById('quote_scene_13'));
-      await tester.ensureVisible(find.text('Next'));
-      await tester.tap(find.text('Next'));
+      await tester.ensureVisible(find.byTooltip('Next'));
+      await tester.tap(find.byTooltip('Next'));
       await tester.pumpAndSettle();
       expect(guideTip, findsNothing);
 

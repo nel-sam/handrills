@@ -7,8 +7,6 @@ import 'package:handrills/state/dongsa/dongsa_study_store.dart';
 import 'package:handrills/state/enums.dart';
 import 'package:handrills/state/exercise_nav_notifier.dart';
 import 'package:handrills/widgets/dongsa_exercise/dongsa_exercise_state_area.dart';
-import 'package:handrills/widgets/dongsa_exercise/verb_chart.dart';
-import 'package:handrills/widgets/shared/hd_chart_button.dart';
 import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
 import 'package:handrills/state/study/study_tuning.dart';
 import 'package:nrs_flutter_lib/study/study_mix.dart';
@@ -97,24 +95,6 @@ class _DongsaExerciseState extends State<DongsaExercise> {
                   ),
                 ),
               ),
-              persistentFooterAlignment: AlignmentDirectional.center,
-              // The chart gives the input room while the keyboard is open.
-              // This context is above the Scaffold, so its MediaQuery still
-              // includes the keyboard.
-              persistentFooterButtons:
-                  MediaQuery.viewInsetsOf(exerciseContext).bottom > 0
-                      ? null
-                      : [
-                          HdChartButton(
-                            text: HD.t('verbChart'),
-                            chart: (_) {
-                              final DongsaExerciseState state = exerciseContext
-                                  .read<ExerciseNavNotifier>()
-                                  .getActive();
-                              return VerbChart(dongsa: state.dongsa);
-                            },
-                          ),
-                        ],
             ),
           ),
         );

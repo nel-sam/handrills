@@ -1,16 +1,13 @@
-import 'dart:async';
-
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/lang_data/quoting/quote_tense.dart';
 import 'package:handrills/lang_data/quoting/quote_type.dart';
-import 'package:handrills/state/guidance_flags.dart';
 import 'package:handrills/state/quoting/quoting_exercise_state.dart';
 import 'package:handrills/widgets/quoting_exercise/quoting_guide_tip.dart';
 import 'package:handrills/widgets/quoting_exercise/quoting_scene_view.dart';
 import 'package:handrills/widgets/quoting_exercise/quoting_speech_bubble.dart';
 import 'package:handrills/widgets/quoting_exercise/quoting_tag.dart';
-import 'package:handrills/widgets/quoting_guide/quoting_guide.dart';
 import 'package:handrills/widgets/shared/exercise_actions.dart';
+import 'package:handrills/widgets/shared/pinned_actions_layout.dart';
 import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
@@ -20,30 +17,41 @@ import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 class QuotingExerciseStateArea extends StatefulWidget {
   const QuotingExerciseStateArea({
     super.key,
+    required this.header,
     required this.state,
     required this.showTranslations,
     required this.showGuideTip,
-    required this.onGuideTipDone,
+    required this.onGuideTipTap,
+    required this.onAnswerFocused,
     required this.canGoPrevious,
     required this.isLast,
     required this.onPrevious,
     required this.onNext,
     required this.onAnswerChanged,
     required this.onHintUsed,
+    this.chart,
   });
 
   final QuotingExerciseState state;
   final bool showTranslations;
   final bool showGuideTip;
 
-  /// Called when the learner opens the guide or starts answering.
-  final VoidCallback onGuideTipDone;
+  final VoidCallback onGuideTipTap;
+
+  /// Called when the learner starts answering.
+  final VoidCallback onAnswerFocused;
   final bool canGoPrevious;
   final bool isLast;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final ValueChanged<String> onAnswerChanged;
   final VoidCallback onHintUsed;
+
+  /// The guide button, for the button row; null while typing.
+  final Widget? chart;
+
+  /// What comes above the question and scrolls with it.
+  final Widget header;
 
   @override
   State<QuotingExerciseStateArea> createState() =>
@@ -58,74 +66,58 @@ class _QuotingExerciseStateAreaState extends State<QuotingExerciseStateArea> {
   @override
   Widget build(BuildContext context) {
     final scene = state.scene;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(child: _buildTags()),
-            IconButton(
-              key: const ValueKey('quoting-guide-button'),
-              onPressed: _openGuide,
-              tooltip: HD.t('quoting_guide'),
-              icon: const Icon(Icons.info_outline),
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ],
-        ),
-        if (widget.showGuideTip)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: QuotingGuideTip(onTap: _openGuide),
-            ),
+    return PinnedActionsLayout(
+      header: widget.header,
+      question: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildTags(),
+          const SizedBox(height: 12),
+          QuotingSpeechBubble(
+            speakerName: scene.speaker.name,
+            quote: scene.quote,
+            translation:
+                widget.showTranslations ? scene.quoteTranslation : null,
           ),
-        const SizedBox(height: 4),
-        QuotingSpeechBubble(
-          speakerName: scene.speaker.name,
-          quote: scene.quote,
-          translation: widget.showTranslations ? scene.quoteTranslation : null,
-        ),
-        const SizedBox(height: 4),
-        QuotingSceneView(scene: scene),
-        const SizedBox(height: 16),
-        _buildFrame(context),
-        const SizedBox(height: 12),
-        HdUniversalTextInputWrapper(
-          key: const ValueKey('quoting-answer-entry'),
-          attempt: state.attempt,
-          inputKey: _inputKey,
-          fieldKey: QuotingExerciseState.answerKey,
-          value: state.userInput,
-          correctValues: state.correctAnswers,
-          onChanged: widget.onAnswerChanged,
-          onHintUsed: widget.onHintUsed,
-          onFocused: widget.onGuideTipDone,
-          // One tip at a time: this one follows the guide's.
-          showTip: !widget.showGuideTip,
-          scrollPadding: HdUniversalTextInputWrapper.revealActionsBelow,
-          beckon: true,
-        ),
-        const SizedBox(height: 18),
-        ExerciseActions(
-          onPrevious: widget.canGoPrevious ? widget.onPrevious : null,
-          onHint: state.attempt.completionHandled
-              ? null
-              : () => _inputKey.currentState?.giveHint(),
-          onNext: widget.onNext,
-          nextLabel: HD.t(widget.isLast ? 'finish_session' : 'next'),
-        ),
-      ],
-    );
-  }
-
-  void _openGuide() {
-    unawaited(GuidanceFlags.markQuotingGuideOpened());
-    widget.onGuideTipDone();
-    FocusManager.instance.primaryFocus?.unfocus();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const QuotingGuide()),
+          const SizedBox(height: 4),
+          QuotingSceneView(scene: scene),
+          const SizedBox(height: 16),
+          _buildFrame(context),
+          const SizedBox(height: 12),
+          HdUniversalTextInputWrapper(
+            key: const ValueKey('quoting-answer-entry'),
+            attempt: state.attempt,
+            inputKey: _inputKey,
+            fieldKey: QuotingExerciseState.answerKey,
+            value: state.userInput,
+            correctValues: state.correctAnswers,
+            onChanged: widget.onAnswerChanged,
+            onHintUsed: widget.onHintUsed,
+            onFocused: widget.onAnswerFocused,
+            // One tip at a time: this one follows the guide's.
+            showTip: !widget.showGuideTip,
+            beckon: true,
+          ),
+        ],
+      ),
+      actions: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.showGuideTip && widget.chart != null) ...[
+            QuotingGuideTip(onTap: widget.onGuideTipTap),
+            const SizedBox(height: 8),
+          ],
+          ExerciseActions(
+            chart: widget.chart,
+            onPrevious: widget.canGoPrevious ? widget.onPrevious : null,
+            onHint: state.attempt.completionHandled
+                ? null
+                : () => _inputKey.currentState?.giveHint(),
+            onNext: widget.onNext,
+            nextLabel: HD.t(widget.isLast ? 'finish_session' : 'next'),
+          ),
+        ],
+      ),
     );
   }
 

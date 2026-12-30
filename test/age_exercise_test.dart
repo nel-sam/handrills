@@ -124,7 +124,7 @@ void main() {
     await pumpAgeExercise(tester);
     final first = activeState(tester);
 
-    await tester.tap(find.text('Next'));
+    await tester.tap(find.byTooltip('Next'));
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('2 / 10'), findsOneWidget);

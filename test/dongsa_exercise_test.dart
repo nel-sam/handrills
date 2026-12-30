@@ -10,6 +10,7 @@ import 'package:handrills/state/study/study_tuning.dart';
 import 'package:handrills/widgets/dongsa_exercise/dongsa_answer_cell.dart';
 import 'package:handrills/widgets/dongsa_exercise/dongsa_exercise.dart';
 import 'package:handrills/widgets/dongsa_exercise/verb_chart.dart';
+import 'package:handrills/widgets/shared/hd_chart_button.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/study/study_progress.dart';
@@ -125,7 +126,7 @@ void main() {
       (tester) async {
     await pumpExercise(tester);
 
-    await tester.tap(find.text('Hint'));
+    await tester.tap(find.byIcon(Icons.lightbulb_outline));
     await tester.pump();
     await answerAllForms(tester);
 
@@ -146,7 +147,7 @@ void main() {
     await pumpExercise(tester);
     final preferences = await SharedPreferences.getInstance();
 
-    await tester.tap(find.text('Next verb').last);
+    await tester.tap(find.text('Next verb'));
     await tester.pumpAndSettle();
     expect(find.text('2 / 2'), findsOneWidget);
     final history = jsonDecode(preferences.getString('dongsaHistory')!)
@@ -176,7 +177,7 @@ void main() {
     useStudyMix(handrillsStudyMix.copyWith(
       rustiness: const RustinessRule(imperfectInARow: 1, dropTo: 0),
     ));
-    await tester.tap(find.text('Next verb').last);
+    await tester.tap(find.text('Next verb'));
     await tester.pumpAndSettle();
 
     // The session keeps the rule it started with: two in a row.
@@ -187,11 +188,13 @@ void main() {
     );
   });
 
-  testWidgets('the verb chart lists positive and negative forms',
+  testWidgets('the info button opens the verb chart with every form',
       (tester) async {
     await pumpExercise(tester);
 
-    await tester.tap(find.text('Verb chart'));
+    // About this verb only, so it isn't in the button row.
+    expect(find.byType(HdChartButton), findsNothing);
+    await tester.tap(find.byTooltip('Verb chart'));
     await tester.pumpAndSettle();
 
     expect(find.byType(VerbChart), findsOneWidget);

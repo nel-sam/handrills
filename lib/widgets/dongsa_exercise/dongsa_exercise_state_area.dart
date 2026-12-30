@@ -5,6 +5,7 @@ import 'package:handrills/lang_data/dongsa_forms.dart';
 import 'package:handrills/state/dongsa/dongsa_exercise_state.dart';
 import 'package:handrills/state/dongsa/dongsa_study_store.dart';
 import 'package:handrills/widgets/dongsa_exercise/dongsa_answer_cell.dart';
+import 'package:handrills/widgets/dongsa_exercise/verb_chart.dart';
 import 'package:handrills/widgets/shared/exercise_actions.dart';
 import 'package:handrills/widgets/shared/exercise_header_toggle.dart';
 import 'package:handrills/widgets/shared/hd_exercise_header.dart';
@@ -339,7 +340,7 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return HdHeroCard(
+    final card = HdHeroCard(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 91),
@@ -387,6 +388,31 @@ class _DongsaExerciseStateAreaState extends State<DongsaExerciseStateArea> {
             ),
           ],
         ),
+      ),
+    );
+    return Stack(
+      children: [
+        card,
+        Positioned(
+          top: 4,
+          right: 4,
+          child: IconButton(
+            onPressed: _openVerbChart,
+            tooltip: HD.t('verbChart'),
+            icon: const Icon(Icons.info_outline),
+            color: colorScheme.inversePrimary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Every form of the verb on screen.
+  void _openVerbChart() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => VerbChart(dongsa: widget.state.dongsa),
       ),
     );
   }

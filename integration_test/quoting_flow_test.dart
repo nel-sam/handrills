@@ -82,7 +82,7 @@ void main() {
       _expectPosition(i);
       await tapAndSettle(
         tester,
-        find.text(
+        find.byTooltip(
           HD.t(i == QuotingExercise.itemCount - 1 ? 'finish_session' : 'next'),
         ),
       );

@@ -1,6 +1,7 @@
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/state/susja/sigan/sigan_exercise_state.dart';
 import 'package:handrills/widgets/shared/exercise_actions.dart';
+import 'package:handrills/widgets/shared/pinned_actions_layout.dart';
 import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
@@ -9,12 +10,14 @@ import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 class SiganExerciseStateArea extends StatefulWidget {
   const SiganExerciseStateArea({
     super.key,
+    required this.header,
     required this.state,
     required this.canGoPrevious,
     required this.isLast,
     required this.onPrevious,
     required this.onNext,
     this.onStateChanged,
+    this.chart,
   });
 
   final SiganExerciseState state;
@@ -23,6 +26,12 @@ class SiganExerciseStateArea extends StatefulWidget {
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback? onStateChanged;
+
+  /// The chart button, for the button row; null while typing.
+  final Widget? chart;
+
+  /// What comes above the question and scrolls with it.
+  final Widget header;
 
   @override
   State<SiganExerciseStateArea> createState() => _SiganExerciseStateAreaState();
@@ -34,33 +43,36 @@ class _SiganExerciseStateAreaState extends State<SiganExerciseStateArea> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _buildField(
-          unit: '시',
-          field: widget.state.hourField,
-          onChanged: widget.state.updateHour,
-        ),
-        const SizedBox(height: 10),
-        _buildField(
-          unit: '분',
-          field: widget.state.minuteField,
-          onChanged: widget.state.updateMin,
-        ),
-        const SizedBox(height: 10),
-        _buildField(
-          unit: '초',
-          field: widget.state.secondField,
-          onChanged: widget.state.updateSec,
-        ),
-        const SizedBox(height: 18),
-        ExerciseActions(
-          onPrevious: widget.canGoPrevious ? widget.onPrevious : null,
-          onHint: _hintTarget == null ? null : _giveHint,
-          onNext: widget.onNext,
-          nextLabel: HD.t(widget.isLast ? 'finish_session' : 'next'),
-        ),
-      ],
+    return PinnedActionsLayout(
+      header: widget.header,
+      question: Column(
+        children: [
+          _buildField(
+            unit: '시',
+            field: widget.state.hourField,
+            onChanged: widget.state.updateHour,
+          ),
+          const SizedBox(height: 10),
+          _buildField(
+            unit: '분',
+            field: widget.state.minuteField,
+            onChanged: widget.state.updateMin,
+          ),
+          const SizedBox(height: 10),
+          _buildField(
+            unit: '초',
+            field: widget.state.secondField,
+            onChanged: widget.state.updateSec,
+          ),
+        ],
+      ),
+      actions: ExerciseActions(
+        chart: widget.chart,
+        onPrevious: widget.canGoPrevious ? widget.onPrevious : null,
+        onHint: _hintTarget == null ? null : _giveHint,
+        onNext: widget.onNext,
+        nextLabel: HD.t(widget.isLast ? 'finish_session' : 'next'),
+      ),
     );
   }
 

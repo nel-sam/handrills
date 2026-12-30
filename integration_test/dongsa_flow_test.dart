@@ -222,7 +222,7 @@ void main() {
     await _openTodaysSession(tester);
     final verb = activeVerb(tester);
 
-    await tapAndSettle(tester, find.text(HD.t('verbChart')));
+    await tapAndSettle(tester, find.byTooltip(HD.t('verbChart')));
     await pumpUntilFound(tester, find.byType(VerbChart));
 
     expect(find.text(verb.dongsa.infinitive), findsOneWidget);

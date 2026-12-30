@@ -49,53 +49,47 @@ class _CountingExerciseState extends State<CountingExercise> {
 
   @override
   Widget build(BuildContext context) {
+    // The chart gives Hint and Next room while the keyboard is open. This
+    // context is above the Scaffold, so its MediaQuery includes the keyboard.
+    final chart = MediaQuery.viewInsetsOf(context).bottom > 0
+        ? null
+        : HdChartButton(
+            tooltip: HD.t('numberChart'),
+            chart: (_) => const NumberChart(),
+          );
     return // A tap closes the keyboard, or opens the answer while it's closed.
         NTapToAnswer(
       child: Scaffold(
         body: SafeArea(
           child: ListenableBuilder(
             listenable: _session,
-            builder: (context, child) => SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-              child: Column(
-                children: [
-                  HdExerciseHeader(
-                    title: HD.t('counting'),
-                    current: _session.currentIndex + 1,
-                    total: _session.itemCount,
-                  ),
-                  const SizedBox(height: 12),
-                  HdSessionProgress(
-                    currentIndex: _session.currentIndex,
-                    total: _session.itemCount,
-                    segmentKeyPrefix: 'counting-progress',
-                  ),
-                  const SizedBox(height: 18),
-                  CountingExerciseStateArea(
-                    key: ValueKey('counting-state-${_session.currentIndex}'),
-                    state: _session.activeState,
-                    canGoPrevious: _session.canGoPrevious,
-                    isLast: _session.isLast,
-                    onPrevious: () => _changeQuestion(_session.setPrevious),
-                    onNext: _goNext,
-                    onAnswerChanged: _onAnswerChanged,
-                    onHintUsed: () => setState(() {}),
-                  ),
-                ],
-              ),
+            builder: (context, child) => CountingExerciseStateArea(
+              header: Column(children: [
+                HdExerciseHeader(
+                  title: HD.t('counting'),
+                  current: _session.currentIndex + 1,
+                  total: _session.itemCount,
+                ),
+                const SizedBox(height: 12),
+                HdSessionProgress(
+                  currentIndex: _session.currentIndex,
+                  total: _session.itemCount,
+                  segmentKeyPrefix: 'counting-progress',
+                ),
+                const SizedBox(height: 18),
+              ]),
+              key: ValueKey('counting-state-${_session.currentIndex}'),
+              chart: chart,
+              state: _session.activeState,
+              canGoPrevious: _session.canGoPrevious,
+              isLast: _session.isLast,
+              onPrevious: () => _changeQuestion(_session.setPrevious),
+              onNext: _goNext,
+              onAnswerChanged: _onAnswerChanged,
+              onHintUsed: () => setState(() {}),
             ),
           ),
         ),
-        persistentFooterAlignment: AlignmentDirectional.center,
-        // The chart gives the input room while the keyboard is open.
-        persistentFooterButtons: MediaQuery.viewInsetsOf(context).bottom > 0
-            ? null
-            : [
-                HdChartButton(
-                  text: HD.t('numberChart'),
-                  chart: (_) => const NumberChart(),
-                ),
-              ],
       ),
     );
   }

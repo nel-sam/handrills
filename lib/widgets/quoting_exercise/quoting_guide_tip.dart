@@ -1,7 +1,7 @@
 import 'package:handrills/hd_helpers.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Points up at the info button above its right end, for learners who haven't
+/// Points down at the guide button in the button row, for learners who haven't
 /// opened the quoting guide yet. Looks like the answer input's tip.
 class QuotingGuideTip extends StatelessWidget {
   const QuotingGuideTip({super.key, required this.onTap});
@@ -20,7 +20,6 @@ class QuotingGuideTip extends StatelessWidget {
           elevation: 3,
           borderRadius: BorderRadius.circular(14),
           child: Padding(
-            // Centers the arrow under the 48 wide info button.
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -37,7 +36,7 @@ class QuotingGuideTip extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Icon(
-                  Icons.arrow_upward,
+                  Icons.arrow_downward,
                   size: 20,
                   color: colorScheme.onInverseSurface,
                 ),

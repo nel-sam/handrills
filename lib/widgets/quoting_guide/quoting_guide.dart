@@ -1,4 +1,5 @@
 import 'package:handrills/hd_helpers.dart';
+import 'package:handrills/hd_themes.dart';
 import 'package:handrills/lang_data/dongsa.dart';
 import 'package:handrills/lang_data/quoting/quote_tense.dart';
 import 'package:handrills/lang_data/quoting/quote_type.dart';
@@ -8,11 +9,15 @@ import 'package:handrills/widgets/quoting_exercise/quoting_tag.dart';
 import 'package:handrills/widgets/quoting_guide/quoting_guide_card.dart';
 import 'package:handrills/widgets/quoting_guide/quoting_guide_example.dart';
 import 'package:handrills/widgets/quoting_guide/quoting_guide_forms.dart';
+import 'package:handrills/widgets/quoting_guide/quoting_presentation.dart';
 import 'package:handrills/widgets/shared/hd_page_header.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/presentation/n_presentation_labels.dart';
+import 'package:nrs_flutter_lib/presentation/n_presentation_player.dart';
 
-/// How to report what someone said in Korean: the idea, the endings of each
-/// kind of sentence, stems that change, and what the drills leave out.
+/// How to report what someone said in Korean: a presentation of the
+/// essentials, and below it the texts with the idea, the endings of each kind
+/// of sentence, stems that change, and what the drills leave out.
 class QuotingGuide extends StatelessWidget {
   const QuotingGuide({super.key});
 
@@ -35,6 +40,18 @@ class QuotingGuide extends StatelessWidget {
                 child: Column(
                   spacing: 12,
                   children: [
+                    NPresentationPlayer(
+                      presentation: quotingPresentation(),
+                      labels: NPresentationLabels(
+                        play: HD.t('play'),
+                        pause: HD.t('pause'),
+                        stop: HD.t('stop'),
+                        replay: HD.t('replay'),
+                        previous: HD.t('previous'),
+                        next: HD.t('next'),
+                      ),
+                      cinemaTheme: handrillsDarkTheme,
+                    ),
                     _topic(context, 'basics'),
                     for (final type in QuoteType.values) _typeCard(type),
                     _topic(context, 'l_stems', [

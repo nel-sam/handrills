@@ -8,8 +8,10 @@ import 'package:handrills/widgets/menus/dongsa/dongsa_menu.dart';
 import 'package:handrills/widgets/menus/numbers_menu.dart';
 import 'package:handrills/widgets/menus/quoting/quoting_menu.dart';
 import 'package:handrills/state/config/config_notifier.dart';
+import 'package:handrills/widgets/reference_guides/reference_guides_page.dart';
 import 'package:handrills/widgets/settings/settings_page.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/widgets/n_reference_row_card.dart';
 import 'package:nrs_flutter_lib/widgets/n_settings_button.dart';
 import 'package:provider/provider.dart';
 
@@ -39,6 +41,12 @@ class MainMenu extends StatelessWidget {
                 label: '코치',
                 imageAssetPath: 'assets/banners/verbs_hero.svg',
                 onTap: () => _open(context, const Coach()),
+              ),
+              const SizedBox(height: 14),
+              NReferenceRowCard(
+                icon: Icons.menu_book_outlined,
+                title: HD.t('referenceGuides'),
+                onTap: () => _open(context, const ReferenceGuidesPage()),
               ),
               const SizedBox(height: 14),
               Row(

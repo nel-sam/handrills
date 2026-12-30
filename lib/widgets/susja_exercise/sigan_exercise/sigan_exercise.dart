@@ -26,6 +26,14 @@ class SiganExercise extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The chart gives Hint and Next room while the keyboard is open. This
+    // context is above the Scaffold, so its MediaQuery includes the keyboard.
+    final chart = MediaQuery.viewInsetsOf(context).bottom > 0
+        ? null
+        : HdChartButton(
+            tooltip: HD.t('numberChart'),
+            chart: (_) => const NumberChart(),
+          );
     return // A tap closes the keyboard, or opens the answer while it's closed.
         NTapToAnswer(
       child: ChangeNotifierProvider<ExerciseNavNotifier>(
@@ -35,60 +43,44 @@ class SiganExercise extends StatelessWidget {
             child: Consumer<ExerciseNavNotifier>(
               builder: (context, nav, child) {
                 final SiganExerciseState state = nav.getActive();
-                // The header scrolls too, so with the keyboard open the clock
-                // isn't hidden behind it.
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                  child: Column(
-                    children: [
-                      HdExerciseHeader(
-                        title: HD.t('time'),
-                        current: nav.currentIndex + 1,
-                        total: nav.itemCount,
-                      ),
-                      const SizedBox(height: 12),
-                      HdSessionProgress(
-                        currentIndex: nav.currentIndex,
-                        total: nav.itemCount,
-                        segmentKeyPrefix: 'sigan-progress',
-                      ),
-                      const SizedBox(height: 18),
-                      HdCoachBubble(
-                        text: HD.t('typeTheTime'),
-                        onInfo: () => _showCoachTip(context),
-                      ),
-                      const SizedBox(height: 14),
-                      Clock(time: '${state.hour}:${state.min}:${state.sec}'),
-                      const SizedBox(height: 16),
-                      SiganExerciseStateArea(
-                        key: ValueKey('sigan-state-${nav.currentIndex}'),
-                        state: state,
-                        canGoPrevious: nav.currentIndex > 0,
-                        isLast: nav.isLast,
-                        onPrevious: () {
-                          FocusManager.instance.primaryFocus?.unfocus();
-                          nav.setPrevious();
-                        },
-                        onNext: () => _goNext(context, nav, state),
-                        onStateChanged: () =>
-                            unawaited(_checkCompletion(context, nav, state)),
-                      ),
-                    ],
-                  ),
+                return SiganExerciseStateArea(
+                  header: Column(children: [
+                    HdExerciseHeader(
+                      title: HD.t('time'),
+                      current: nav.currentIndex + 1,
+                      total: nav.itemCount,
+                    ),
+                    const SizedBox(height: 12),
+                    HdSessionProgress(
+                      currentIndex: nav.currentIndex,
+                      total: nav.itemCount,
+                      segmentKeyPrefix: 'sigan-progress',
+                    ),
+                    const SizedBox(height: 18),
+                    HdCoachBubble(
+                      text: HD.t('typeTheTime'),
+                      onInfo: () => _showCoachTip(context),
+                    ),
+                    const SizedBox(height: 14),
+                    Clock(time: '${state.hour}:${state.min}:${state.sec}'),
+                    const SizedBox(height: 16),
+                  ]),
+                  key: ValueKey('sigan-state-${nav.currentIndex}'),
+                  chart: chart,
+                  state: state,
+                  canGoPrevious: nav.currentIndex > 0,
+                  isLast: nav.isLast,
+                  onPrevious: () {
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    nav.setPrevious();
+                  },
+                  onNext: () => _goNext(context, nav, state),
+                  onStateChanged: () =>
+                      unawaited(_checkCompletion(context, nav, state)),
                 );
               },
             ),
           ),
-          persistentFooterAlignment: AlignmentDirectional.center,
-          // The chart gives the inputs room while the keyboard is open.
-          persistentFooterButtons: MediaQuery.viewInsetsOf(context).bottom > 0
-              ? null
-              : [
-                  HdChartButton(
-                    text: HD.t('numberChart'),
-                    chart: (_) => const NumberChart(),
-                  ),
-                ],
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:handrills/lang_data/quoting/quoting_scene.dart';
+import 'package:handrills/widgets/quoting_guide/quoting_reported_sentence.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the speaker of [scene] said, and the same sentence reported, both
@@ -34,22 +35,7 @@ class QuotingGuideExample extends StatelessWidget {
           Text('${scene.speaker.name}: “${scene.quote}”', style: koreanStyle),
           Text(scene.quoteTranslation, style: translationStyle),
           const SizedBox(height: 8),
-          Text.rich(
-            TextSpan(
-              text: '${scene.before} ',
-              children: [
-                TextSpan(
-                  text: scene.answer,
-                  style: TextStyle(
-                    color: colorScheme.primary,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                TextSpan(text: ' ${scene.after}.'),
-              ],
-            ),
-            style: koreanStyle,
-          ),
+          QuotingReportedSentence(scene: scene, style: koreanStyle),
           Text(scene.frameTranslation, style: translationStyle),
         ],
       ),

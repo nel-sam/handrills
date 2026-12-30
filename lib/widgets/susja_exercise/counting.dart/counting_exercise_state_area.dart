@@ -2,6 +2,7 @@ import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/lang_data/numbers.dart';
 import 'package:handrills/state/susja/count/count_exercise_state.dart';
 import 'package:handrills/widgets/shared/exercise_actions.dart';
+import 'package:handrills/widgets/shared/pinned_actions_layout.dart';
 import 'package:handrills/widgets/shared/hd_coach_tip_sheet.dart';
 import 'package:handrills/widgets/shared/hd_hero_card.dart';
 import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
@@ -12,6 +13,7 @@ import 'package:nrs_flutter_lib/widgets/n_universal_text_input.dart';
 class CountingExerciseStateArea extends StatefulWidget {
   const CountingExerciseStateArea({
     super.key,
+    required this.header,
     required this.state,
     required this.canGoPrevious,
     required this.isLast,
@@ -19,6 +21,7 @@ class CountingExerciseStateArea extends StatefulWidget {
     required this.onNext,
     required this.onAnswerChanged,
     required this.onHintUsed,
+    this.chart,
   });
 
   final CountExerciseState state;
@@ -28,6 +31,12 @@ class CountingExerciseStateArea extends StatefulWidget {
   final VoidCallback onNext;
   final ValueChanged<String> onAnswerChanged;
   final VoidCallback onHintUsed;
+
+  /// The chart button, for the button row; null while typing.
+  final Widget? chart;
+
+  /// What comes above the question and scrolls with it.
+  final Widget header;
 
   @override
   State<CountingExerciseStateArea> createState() =>
@@ -41,34 +50,36 @@ class _CountingExerciseStateAreaState extends State<CountingExerciseStateArea> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _buildCategory(context),
-        const SizedBox(height: 16),
-        _buildQuestion(context),
-        const SizedBox(height: 14),
-        HdUniversalTextInputWrapper(
-          key: const ValueKey('counting-answer-entry'),
-          attempt: state.attempt,
-          inputKey: _inputKey,
-          fieldKey: CountExerciseState.answerKey,
-          value: state.userInput,
-          correctValues: state.correctAnswers,
-          onChanged: widget.onAnswerChanged,
-          onHintUsed: widget.onHintUsed,
-          scrollPadding: HdUniversalTextInputWrapper.revealActionsBelow,
-          beckon: true,
-        ),
-        const SizedBox(height: 18),
-        ExerciseActions(
-          onPrevious: widget.canGoPrevious ? widget.onPrevious : null,
-          onHint: state.attempt.completionHandled
-              ? null
-              : () => _inputKey.currentState?.giveHint(),
-          onNext: widget.onNext,
-          nextLabel: HD.t(widget.isLast ? 'finish_session' : 'next'),
-        ),
-      ],
+    return PinnedActionsLayout(
+      header: widget.header,
+      question: Column(
+        children: [
+          _buildCategory(context),
+          const SizedBox(height: 16),
+          _buildQuestion(context),
+          const SizedBox(height: 14),
+          HdUniversalTextInputWrapper(
+            key: const ValueKey('counting-answer-entry'),
+            attempt: state.attempt,
+            inputKey: _inputKey,
+            fieldKey: CountExerciseState.answerKey,
+            value: state.userInput,
+            correctValues: state.correctAnswers,
+            onChanged: widget.onAnswerChanged,
+            onHintUsed: widget.onHintUsed,
+            beckon: true,
+          ),
+        ],
+      ),
+      actions: ExerciseActions(
+        chart: widget.chart,
+        onPrevious: widget.canGoPrevious ? widget.onPrevious : null,
+        onHint: state.attempt.completionHandled
+            ? null
+            : () => _inputKey.currentState?.giveHint(),
+        onNext: widget.onNext,
+        nextLabel: HD.t(widget.isLast ? 'finish_session' : 'next'),
+      ),
     );
   }
 

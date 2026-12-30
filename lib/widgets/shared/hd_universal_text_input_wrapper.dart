@@ -23,14 +23,9 @@ class HdUniversalTextInputWrapper extends StatelessWidget {
     this.showMaxLength = false,
     this.showProgressDots = true,
     this.autofocus = false,
-    this.scrollPadding = const EdgeInsets.all(20),
     this.beckon = false,
     this.showTip = true,
   });
-
-  /// [scrollPadding] for an input with the exercise's button row right under
-  /// it: focusing it brings the buttons above the keyboard too.
-  static const revealActionsBelow = EdgeInsets.fromLTRB(20, 20, 20, 96);
 
   final NAnswerAttempt attempt;
 
@@ -51,7 +46,6 @@ class HdUniversalTextInputWrapper extends StatelessWidget {
   final bool showMaxLength;
   final bool showProgressDots;
   final bool autofocus;
-  final EdgeInsets scrollPadding;
 
   /// Marks the field to answer next: it glows and says "Tap to type" until
   /// the learner focuses it.
@@ -86,7 +80,6 @@ class HdUniversalTextInputWrapper extends StatelessWidget {
       usedHint: attempt.isHinted(fieldKey),
       readOnly: attempt.completionHandled,
       autofocus: autofocus,
-      scrollPadding: scrollPadding,
       beckon: beckon,
       beckonPlaceholder: HD.t('tap_to_type'),
       tip: showTip ? HD.t('answer_tip') : null,

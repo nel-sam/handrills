@@ -9,7 +9,9 @@ import 'package:handrills/state/quoting/quoting_scene_picker.dart';
 import 'package:handrills/state/quoting/quoting_session.dart';
 import 'package:handrills/state/quoting/quoting_study_store.dart';
 import 'package:handrills/widgets/quoting_exercise/quoting_exercise_state_area.dart';
+import 'package:handrills/widgets/quoting_guide/quoting_guide.dart';
 import 'package:handrills/widgets/shared/exercise_header_toggle.dart';
+import 'package:handrills/widgets/shared/hd_chart_button.dart';
 import 'package:handrills/widgets/shared/hd_exercise_header.dart';
 import 'package:handrills/widgets/shared/hd_exercise_reward_sheet.dart';
 import 'package:handrills/widgets/shared/hd_session_progress.dart';
@@ -57,52 +59,58 @@ class _QuotingExerciseState extends State<QuotingExercise> {
 
   @override
   Widget build(BuildContext context) {
+    // The guide gives Hint and Next room while the keyboard is open. This
+    // context is above the Scaffold, so its MediaQuery includes the keyboard.
+    final chart = MediaQuery.viewInsetsOf(context).bottom > 0
+        ? null
+        : HdChartButton(
+            tooltip: HD.t('quoting_guide'),
+            chart: (_) => const QuotingGuide(),
+            onOpened: _onGuideOpened,
+          );
     return // A tap closes the keyboard, or opens the answer while it's closed.
         NTapToAnswer(
       child: Scaffold(
         body: SafeArea(
           child: ListenableBuilder(
             listenable: Listenable.merge([_session, widget.store]),
-            builder: (context, child) => SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-              child: Column(
-                children: [
-                  HdExerciseHeader(
-                    title: HD.t('quotingExercise'),
-                    current: _session.currentIndex + 1,
-                    total: _session.itemCount,
-                    trailing: [
-                      ExerciseHeaderToggle(
-                        key: const ValueKey('quoting-translation-toggle'),
-                        label: 'EN',
-                        tooltip: HD.t('translation'),
-                        isSelected: widget.store.showTranslations,
-                        onPressed: _toggleTranslations,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  HdSessionProgress(
-                    currentIndex: _session.currentIndex,
-                    total: _session.itemCount,
-                    segmentKeyPrefix: 'quoting-progress',
-                  ),
-                  const SizedBox(height: 18),
-                  QuotingExerciseStateArea(
-                    key: ValueKey('quoting-state-${_session.currentIndex}'),
-                    state: _session.activeState,
-                    showTranslations: widget.store.showTranslations,
-                    showGuideTip: _showGuideTip,
-                    onGuideTipDone: _hideGuideTip,
-                    canGoPrevious: _session.canGoPrevious,
-                    isLast: _session.isLast,
-                    onPrevious: () => _changeQuestion(_session.setPrevious),
-                    onNext: _goNext,
-                    onAnswerChanged: _onAnswerChanged,
-                    onHintUsed: () => setState(() {}),
-                  ),
-                ],
-              ),
+            builder: (context, child) => QuotingExerciseStateArea(
+              header: Column(children: [
+                HdExerciseHeader(
+                  title: HD.t('quotingExercise'),
+                  current: _session.currentIndex + 1,
+                  total: _session.itemCount,
+                  trailing: [
+                    ExerciseHeaderToggle(
+                      key: const ValueKey('quoting-translation-toggle'),
+                      label: 'EN',
+                      tooltip: HD.t('translation'),
+                      isSelected: widget.store.showTranslations,
+                      onPressed: _toggleTranslations,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                HdSessionProgress(
+                  currentIndex: _session.currentIndex,
+                  total: _session.itemCount,
+                  segmentKeyPrefix: 'quoting-progress',
+                ),
+                const SizedBox(height: 18),
+              ]),
+              key: ValueKey('quoting-state-${_session.currentIndex}'),
+              chart: chart,
+              state: _session.activeState,
+              showTranslations: widget.store.showTranslations,
+              showGuideTip: _showGuideTip,
+              onGuideTipTap: _openGuide,
+              onAnswerFocused: _hideGuideTip,
+              canGoPrevious: _session.canGoPrevious,
+              isLast: _session.isLast,
+              onPrevious: () => _changeQuestion(_session.setPrevious),
+              onNext: _goNext,
+              onAnswerChanged: _onAnswerChanged,
+              onHintUsed: () => setState(() {}),
             ),
           ),
         ),
@@ -165,6 +173,18 @@ class _QuotingExerciseState extends State<QuotingExercise> {
       return;
     }
     _changeQuestion(_session.setNext);
+  }
+
+  void _onGuideOpened() {
+    unawaited(GuidanceFlags.markQuotingGuideOpened());
+    _hideGuideTip();
+  }
+
+  void _openGuide() {
+    _onGuideOpened();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const QuotingGuide()),
+    );
   }
 
   void _hideGuideTip() {

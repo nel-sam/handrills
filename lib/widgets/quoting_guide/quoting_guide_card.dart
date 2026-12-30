@@ -17,6 +17,11 @@ class QuotingGuideCard extends StatelessWidget {
   /// The hyphen of an ending such as -라고.
   static final _endingHyphen = RegExp('-(?=[(ㄱ-ㅎ가-힣])');
 
+  /// [text] with a word joiner after the hyphen of each ending, which keeps a
+  /// line from breaking there.
+  static String withWholeEndings(String text) =>
+      text.replaceAll(_endingHyphen, '-\u2060');
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -35,8 +40,7 @@ class QuotingGuideCard extends StatelessWidget {
           header,
           const SizedBox(height: 10),
           Text(
-            // A word joiner keeps a line from breaking after the hyphen.
-            body.replaceAll(_endingHyphen, '-\u2060'),
+            withWholeEndings(body),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurface,
               fontSize: 15,

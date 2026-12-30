@@ -9,35 +9,45 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:handrills/hd_themes.dart';
 import 'package:handrills/lang_data/quoting/quoting_forms.dart';
 import 'package:handrills/widgets/quoting_guide/quoting_guide.dart';
+import 'package:handrills/widgets/quoting_guide/quoting_presentation.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/presentation/n_presentation_page.dart';
 
 void main() {
+  Future<void> pumpGuide(
+    WidgetTester tester,
+    Locale locale,
+    ThemeData theme,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        locale: locale,
+        localizationsDelegates: [
+          MapLocalization.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: [locale],
+        home: const QuotingGuide(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
   for (final (locale, theme) in [
     (const Locale('en', 'US'), handrillsLightTheme),
     (const Locale('es', 'MX'), handrillsDarkTheme),
   ]) {
     testWidgets('explains every ending on a small phone ($locale)',
         (tester) async {
-      tester.view.physicalSize = const Size(320, 640);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: theme,
-          locale: locale,
-          localizationsDelegates: [
-            MapLocalization.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: [locale],
-          home: const QuotingGuide(),
-        ),
-      );
-      await tester.pumpAndSettle();
+      await pumpGuide(tester, locale, theme);
 
       final strings = jsonDecode(
         File('lib/i18n/$locale.json').readAsStringSync(),
@@ -76,6 +86,30 @@ void main() {
         expect(find.text(form, findRichText: true), findsOneWidget);
       }
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('plays every slide on a small phone ($locale)', (tester) async {
+      await pumpGuide(tester, locale, theme);
+      final slides = quotingPresentation().slides;
+      await tester.tap(find.byIcon(Icons.play_arrow));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      for (final slide in slides) {
+        expect(find.text(slide.title), findsOneWidget);
+        expect(find.text(slide.text), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: slide.title);
+        // A missing translation shows its key.
+        expect(find.textContaining('quoting_slide'), findsNothing);
+        // An animation ends just after its duration.
+        await tester.pump(slide.duration + const Duration(milliseconds: 1));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      expect(find.byType(NPresentationPage), findsNothing);
+      expect(find.byIcon(Icons.replay), findsOneWidget);
     });
   }
 }

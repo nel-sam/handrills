@@ -126,7 +126,7 @@ void main() {
         (tester) async {
       final store = await pumpExercise(tester);
 
-      await tester.tap(find.text('Next'));
+      await tester.tap(find.byTooltip('Next'));
       await tester.pumpAndSettle();
 
       expect(find.text('2 / 12'), findsOneWidget);

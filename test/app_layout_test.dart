@@ -102,6 +102,8 @@ void main() {
     expect(find.byType(NHomeButton), findsNothing);
     expect(find.byType(AdCard), findsNothing);
 
+    await tester.ensureVisible(find.byType(HdChartButton));
+    await tester.pump();
     await tester.tap(find.byType(HdChartButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
