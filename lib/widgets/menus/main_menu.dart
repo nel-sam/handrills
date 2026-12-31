@@ -101,7 +101,7 @@ class MainMenu extends StatelessWidget {
                       label: '조사',
                       onTap: () => _open(
                         context,
-                        const NSpotlightPatternsPage(course: particleCourse),
+                        NSpotlightPatternsPage(course: particleCourse),
                       ),
                     ),
                   ),

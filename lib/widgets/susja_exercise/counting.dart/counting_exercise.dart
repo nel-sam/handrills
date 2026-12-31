@@ -12,6 +12,7 @@ import 'package:handrills/widgets/shared/hd_session_progress.dart';
 import 'package:handrills/widgets/susja_exercise/counting.dart/counting_exercise_state_area.dart';
 import 'package:handrills/widgets/susja_exercise/number_chart/number_chart.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
 import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
@@ -107,7 +108,7 @@ class _CountingExerciseState extends State<CountingExercise> {
     // Marked synchronously so repeated onChanged calls can't open a second
     // sheet, and the sheet opens before the user can navigate away.
     _session.markCompleted();
-    _recordResult(state, correct: state.attempt.countsTowardMastery);
+    _recordResult(state, state.attempt.result);
 
     // Let the input finish handling the change before the sheet takes focus.
     await Future<void>.value();
@@ -150,22 +151,23 @@ class _CountingExerciseState extends State<CountingExercise> {
 
   /// Moving on with Next without finishing a question counts as incorrect.
   void _recordIfUnfinished(CountExerciseState state) {
-    if (!state.attempt.completionHandled) _recordResult(state, correct: false);
+    if (state.attempt.completionHandled) return;
+    _recordResult(
+      state,
+      state.attempt.usedHint ? StudyResult.hinted : StudyResult.corrected,
+    );
   }
 
   /// Each question counts once toward its category's % correct.
-  void _recordResult(CountExerciseState state, {required bool correct}) {
+  void _recordResult(CountExerciseState state, StudyResult result) {
     if (state.resultRecorded) return;
     state.resultRecorded = true;
-    unawaited(_saveResult(state.category, correct: correct));
+    unawaited(_saveResult(state.category, result));
   }
 
-  Future<void> _saveResult(
-    CountCategory category, {
-    required bool correct,
-  }) async {
+  Future<void> _saveResult(CountCategory category, StudyResult result) async {
     try {
-      await widget.store.recordResult(category, correct: correct);
+      await widget.store.recordResult(category, result);
     } on Exception {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

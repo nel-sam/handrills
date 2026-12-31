@@ -1,9 +1,11 @@
+import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:handrills/hd_themes.dart';
 import 'package:handrills/state/exercise_nav_notifier.dart';
 import 'package:handrills/state/susja/age/age_exercise_state.dart';
+import 'package:handrills/state/susja/number_results.dart';
 import 'package:handrills/widgets/shared/hd_universal_text_input_wrapper.dart';
 import 'package:handrills/widgets/susja_exercise/age/age_exercise.dart';
 import 'package:localization/localization.dart';
@@ -11,8 +13,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'support/recording_sync.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   Future<void> pumpAgeExercise(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -89,6 +95,38 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('saves one result per question, completed or left with Next',
+      (tester) async {
+    final sync = RecordingSync.install();
+    await pumpAgeExercise(tester);
+    final state = activeState(tester);
+    await tester.enterText(find.byType(TextField), state.correctAnswers.first);
+    await settleSheet(tester);
+
+    final preferences = await SharedPreferences.getInstance();
+    expect(ageResults.read(preferences), {
+      '${state.age}': [true],
+    });
+
+    await tester.tap(find.text('Next').last);
+    await settleSheet(tester);
+    await tester.pump(const Duration(seconds: 1));
+    final skipped = activeState(tester);
+    await tester.tap(find.byTooltip('Next'));
+    await settleSheet(tester);
+
+    final results = ageResults.read(preferences);
+    expect(results['${skipped.age}']?.last, isFalse);
+    expect(results.values.expand((r) => r), hasLength(2));
+    expect([
+      for (final event in sync.events) event.abilities
+    ], [
+      {'age_reading': StudyResult.perfect},
+      {'age_reading': StudyResult.corrected},
+    ]);
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('accepts the age without a space before 살', (tester) async {

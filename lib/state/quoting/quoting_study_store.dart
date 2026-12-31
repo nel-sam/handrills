@@ -1,7 +1,7 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:handrills/lang_data/quoting/quoting_forms.dart';
+import 'package:nrs_flutter_lib/study/study_progress.dart';
+import 'package:nrs_flutter_lib/study/sync/study_result_log.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// How the learner does in each quote combination (type and tense).
@@ -20,7 +20,13 @@ class QuotingStudyStore extends ChangeNotifier {
   /// Answers needed before a percentage is shown.
   static const minAnswersForPercent = 5;
 
-  static const _resultsKey = 'quotingComboResults';
+  /// The results, by [quoteComboKey].
+  static const log = StudyResultLog(
+    id: 'quoting',
+    resultsKey: 'quotingComboResults',
+    limit: recentAnswerCount,
+  );
+
   static const _showTranslationsKey = 'quotingShowTranslations';
 
   final SharedPreferences _preferences;
@@ -33,7 +39,7 @@ class QuotingStudyStore extends ChangeNotifier {
     final preferences = await SharedPreferences.getInstance();
     return QuotingStudyStore._(
       preferences: preferences,
-      results: _decodeResults(preferences.getString(_resultsKey)),
+      results: log.read(preferences),
       showTranslations: preferences.getBool(_showTranslationsKey) ?? false,
     );
   }
@@ -61,32 +67,17 @@ class QuotingStudyStore extends ChangeNotifier {
   }
 
   /// Adds one answer to [combo], keeping only the latest [recentAnswerCount].
-  Future<void> recordResult(QuoteCombo combo, {required bool correct}) {
+  Future<void> recordResult(QuoteCombo combo, StudyResult result) {
     final key = quoteComboKey(combo);
-    final results = [...?_results[key], correct];
+    final results = [...?_results[key], result.isPerfect];
     if (results.length > recentAnswerCount) {
       results.removeRange(0, results.length - recentAnswerCount);
     }
     _results[key] = results;
     notifyListeners();
-    return _preferences.setString(_resultsKey, jsonEncode(_encoded()));
-  }
-
-  Map<String, List<int>> _encoded() => {
-        for (final entry in _results.entries)
-          entry.key: [for (final correct in entry.value) correct ? 1 : 0],
-      };
-
-  static Map<String, List<bool>> _decodeResults(String? json) {
-    if (json == null) return {};
-    final decoded = jsonDecode(json);
-    if (decoded is! Map<String, dynamic>) return {};
-    final keys = quoteCombos.map(quoteComboKey).toSet();
-    return {
-      for (final entry in decoded.entries)
-        if (keys.contains(entry.key))
-          if (entry.value case final List<dynamic> values)
-            entry.key: [for (final value in values) value == 1],
-    };
+    return log.add(
+      {key: result},
+      abilities: {key: quoteAbility(combo).id},
+    );
   }
 }

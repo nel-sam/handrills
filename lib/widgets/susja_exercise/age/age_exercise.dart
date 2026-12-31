@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:handrills/lang_data/tested_ability.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/lang_data/numbers.dart';
 import 'package:handrills/state/enums.dart';
 import 'package:handrills/state/exercise_nav_notifier.dart';
 import 'package:handrills/state/susja/age/age_exercise_state.dart';
+import 'package:handrills/state/susja/number_results.dart';
 import 'package:handrills/widgets/shared/hd_chart_button.dart';
 import 'package:handrills/widgets/shared/hd_coach_bubble.dart';
 import 'package:handrills/widgets/shared/hd_coach_tip_sheet.dart';
@@ -140,12 +142,23 @@ class AgeExercise extends StatelessWidget {
     );
   }
 
+  /// Once per question: when it's completed, or left with Next.
+  void _saveResult(AgeExerciseState state) {
+    if (state.attempt.resultRecorded) return;
+    state.attempt.resultRecorded = true;
+    unawaited(ageResults.add(
+      {'${state.age}': state.attempt.result},
+      abilities: {'${state.age}': TestedAbility.ageReading.id},
+    ));
+  }
+
   void _goNext(
     BuildContext context,
     ExerciseNavNotifier nav,
     AgeExerciseState state,
   ) {
     state.attempt.leaveQuestion([state.answerField]);
+    _saveResult(state);
     FocusManager.instance.primaryFocus?.unfocus();
     if (nav.isLast) {
       Navigator.of(context).maybePop();
@@ -161,6 +174,7 @@ class AgeExercise extends StatelessWidget {
   ) async {
     if (!state.isCorrect || state.attempt.completionHandled) return;
     state.attempt.completionHandled = true;
+    _saveResult(state);
     await Future<void>.value();
     if (!context.mounted || !identical(nav.getActive(), state)) return;
     FocusManager.instance.primaryFocus?.unfocus();

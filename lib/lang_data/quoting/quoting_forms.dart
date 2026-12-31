@@ -1,3 +1,4 @@
+import 'package:handrills/lang_data/tested_ability.dart';
 import 'package:handrills/lang_data/dongsa.dart';
 import 'package:handrills/lang_data/dongsa_group.dart';
 import 'package:handrills/lang_data/quoting/quote_tense.dart';
@@ -21,6 +22,26 @@ const quoteCombos = <QuoteCombo>[
 /// Storage key for [combo], e.g. "statement_past".
 String quoteComboKey(QuoteCombo combo) =>
     '${combo.type.name}_${combo.tense.name}';
+
+/// The ability [combo] tests.
+TestedAbility quoteAbility(QuoteCombo combo) => switch (combo) {
+      (type: QuoteType.statement, tense: QuoteTense.past) =>
+        TestedAbility.quotingStatementPast,
+      (type: QuoteType.statement, tense: QuoteTense.present) =>
+        TestedAbility.quotingStatementPresent,
+      (type: QuoteType.statement, tense: QuoteTense.future) =>
+        TestedAbility.quotingStatementFuture,
+      (type: QuoteType.question, tense: QuoteTense.past) =>
+        TestedAbility.quotingQuestionPast,
+      (type: QuoteType.question, tense: QuoteTense.present) =>
+        TestedAbility.quotingQuestionPresent,
+      (type: QuoteType.question, tense: QuoteTense.future) =>
+        TestedAbility.quotingQuestionFuture,
+      (type: QuoteType.command, tense: _) =>
+        TestedAbility.quotingCommandPresent,
+      (type: QuoteType.proposal, tense: _) =>
+        TestedAbility.quotingProposalPresent,
+    };
 
 /// The ending [combo] adds, as learners see it in grammar tables.
 String quoteEndingPattern(QuoteCombo combo) => switch (combo) {

@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:nrs_flutter_lib/study/study_progress.dart';
+import 'package:handrills/lang_data/tested_ability.dart';
 import 'package:handrills/hd_helpers.dart';
 import 'package:handrills/lang_data/numbers.dart';
 import 'package:handrills/state/enums.dart';
 import 'package:handrills/state/exercise_nav_notifier.dart';
+import 'package:handrills/state/susja/number_results.dart';
 import 'package:handrills/state/susja/sigan/sigan_exercise_state.dart';
 import 'package:handrills/widgets/shared/hd_chart_button.dart';
 import 'package:handrills/widgets/shared/hd_coach_bubble.dart';
@@ -103,6 +106,25 @@ class SiganExercise extends StatelessWidget {
     );
   }
 
+  /// Once per question: when it's completed, or left with Next.
+  void _saveResult(SiganExerciseState state) {
+    final attempt = state.attempt;
+    if (attempt.resultRecorded) return;
+    attempt.resultRecorded = true;
+    final results = <String, StudyResult>{};
+    final abilities = <String, String>{};
+    for (final (field, number, ability) in [
+      (state.hourField, state.hour, TestedAbility.timeHour),
+      (state.minuteField, state.min, TestedAbility.timeMinute),
+      (state.secondField, state.sec, TestedAbility.timeSecond),
+    ]) {
+      final item = '${field.key}:${int.parse(number)}';
+      results[item] = attempt.resultOf(field.key);
+      abilities[item] = ability.id;
+    }
+    unawaited(timeResults.add(results, abilities: abilities));
+  }
+
   /// Only Next counts as leaving a question; Previous is free.
   void _goNext(
     BuildContext context,
@@ -110,6 +132,7 @@ class SiganExercise extends StatelessWidget {
     SiganExerciseState state,
   ) {
     state.attempt.leaveQuestion(state.answerFields);
+    _saveResult(state);
     FocusManager.instance.primaryFocus?.unfocus();
     if (nav.isLast) {
       Navigator.of(context).maybePop();
@@ -126,6 +149,7 @@ class SiganExercise extends StatelessWidget {
     final attempt = state.attempt;
     if (!state.isAnswerComplete || attempt.completionHandled) return;
     attempt.completionHandled = true;
+    _saveResult(state);
 
     await Future<void>.value();
     if (!context.mounted || !identical(nav.getActive(), state)) return;

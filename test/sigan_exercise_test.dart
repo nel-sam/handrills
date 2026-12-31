@@ -1,9 +1,11 @@
+import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:handrills/hd_themes.dart';
 import 'package:handrills/state/enums.dart';
 import 'package:handrills/state/exercise_nav_notifier.dart';
+import 'package:handrills/state/susja/number_results.dart';
 import 'package:handrills/state/susja/sigan/sigan_exercise_state.dart';
 import 'package:handrills/state/susja/sigan/sigan_generator.dart';
 import 'package:handrills/widgets/susja_exercise/sigan_exercise/sigan_exercise.dart';
@@ -12,6 +14,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_coach_tip_sheet.dart';
 import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'support/recording_sync.dart';
 
 void main() {
   Future<void> pumpSiganExercise(WidgetTester tester) async {
@@ -126,6 +130,32 @@ void main() {
       );
     }
     expect(state.attempt.completionHandled, isTrue);
+  });
+
+  testWidgets('saves the hour, minute and second apart', (tester) async {
+    final sync = RecordingSync.install();
+    SharedPreferences.setMockInitialValues({});
+    await pumpSiganExercise(tester);
+    final state = activeState(tester);
+
+    // The hint goes to the hour.
+    await tester.tap(find.text('Hint'));
+    await tester.pump();
+    await enterAnswers(tester, state);
+
+    final preferences = await SharedPreferences.getInstance();
+    expect(timeResults.read(preferences), {
+      'hour:${int.parse(state.hour)}': [false],
+      'minute:${int.parse(state.min)}': [true],
+      'second:${int.parse(state.sec)}': [true],
+    });
+    expect([
+      for (final event in sync.events) event.abilities
+    ], [
+      {'time_hour': StudyResult.hinted},
+      {'time_minute': StudyResult.perfect},
+      {'time_second': StudyResult.perfect},
+    ]);
   });
 
   testWidgets('accepts the units without a space', (tester) async {

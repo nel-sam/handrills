@@ -7,7 +7,7 @@ import 'package:nrs_flutter_lib/spotlight/model/n_spotlight_course.dart';
 import 'package:nrs_flutter_lib/spotlight/model/n_spotlight_language.dart';
 
 /// Teaches 은/는 for what is already known and 이/가 for new information.
-const particleCourse = NSpotlightCourse(
+final particleCourse = NSpotlightCourse(
   language: NSpotlightLanguage(
     topicForms: ['은', '는'],
     subjectForms: ['이', '가'],

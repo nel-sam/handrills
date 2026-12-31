@@ -80,8 +80,12 @@ class _DongsaExerciseState extends State<DongsaExercise> {
                         total: navNotifier.itemCount,
                         masteryCount: store.completedPracticeCount(infinitive),
                         isLastVerb: navNotifier.isLast,
-                        onResult: (result) =>
-                            store.recordResult(infinitive, result, mix: _mix),
+                        onResult: (result) => store.recordResult(
+                          infinitive,
+                          result,
+                          abilities: state.abilityResults,
+                          mix: _mix,
+                        ),
                         onPrevious: navNotifier.setPrevious,
                         onNextVerb: () {
                           if (navNotifier.isLast) {

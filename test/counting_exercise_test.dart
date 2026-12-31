@@ -9,6 +9,7 @@ import 'package:handrills/widgets/susja_exercise/counting.dart/counting_exercise
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
+import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -132,7 +133,7 @@ void main() {
       expect(find.text('2 / 12'), findsOneWidget);
       expect(store.answerCount(CountCategory.days), 1);
       for (var i = 0; i < 9; i++) {
-        await store.recordResult(CountCategory.days, correct: true);
+        await store.recordResult(CountCategory.days, StudyResult.perfect);
       }
       expect(store.percentCorrect(CountCategory.days), 90);
     });

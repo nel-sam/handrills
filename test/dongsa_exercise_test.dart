@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/recording_sync.dart';
 
 void main() {
   Dongsa verb(String infinitive) =>
@@ -124,6 +125,7 @@ void main() {
 
   testWidgets('a hint completes the verb without raising mastery',
       (tester) async {
+    final sync = RecordingSync.install();
     await pumpExercise(tester);
 
     await tester.tap(find.byIcon(Icons.lightbulb_outline));
@@ -135,6 +137,12 @@ void main() {
       find.text('You used a hint, so your mastery score is unchanged.'),
       findsOneWidget,
     );
+    // The hint only counts against the form it was used on.
+    final event = sync.events.single;
+    expect(event.result, StudyResult.hinted);
+    expect(event.abilities, hasLength(8));
+    expect(event.abilities['verb_casual_present'], StudyResult.hinted);
+    expect(event.abilities['verb_casual_past'], StudyResult.perfect);
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getString('dongsaCompletionCounts'), '{"먹다":0}');
     // The hinted result is saved, which makes the verb a learning one.

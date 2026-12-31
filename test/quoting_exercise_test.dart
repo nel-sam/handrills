@@ -17,6 +17,7 @@ import 'package:handrills/widgets/quoting_guide/quoting_guide.dart';
 import 'package:handrills/widgets/shared/hd_chart_button.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:nrs_flutter_lib/widgets/n_exercise_reward_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -305,7 +306,8 @@ void main() {
       final store = await QuotingStudyStore.load();
       const combo = (type: QuoteType.command, tense: QuoteTense.present);
       for (var i = 0; i < 5; i++) {
-        await store.recordResult(combo, correct: i != 0);
+        await store.recordResult(
+            combo, i == 0 ? StudyResult.corrected : StudyResult.perfect);
       }
       await pumpHome(tester, QuotingMenu(store: store));
 

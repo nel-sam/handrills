@@ -52,10 +52,12 @@ class DongsaStudyStore extends ChangeNotifier {
         StudyStatus.mastered => DongsaProgressStatus.mastered,
       };
 
-  /// Saves one practice of [infinitive] and returns its progress after it.
+  /// Saves one practice of [infinitive], with the result of each tested
+  /// ability in it, and returns its progress after it.
   Future<ItemProgress> recordResult(
     String infinitive,
     StudyResult result, {
+    Map<String, StudyResult> abilities = const {},
     StudyMix? mix,
     DateTime? at,
   }) async {
@@ -71,7 +73,13 @@ class DongsaStudyStore extends ChangeNotifier {
       throw Exception('Could not save Dongsa progress.');
     }
     _book.put(infinitive, next);
-    await NStudySync.instance?.record(book.id, infinitive, result, when);
+    await NStudySync.instance?.record(
+      book.id,
+      infinitive,
+      result,
+      when,
+      abilities: abilities,
+    );
     notifyListeners();
     return next;
   }

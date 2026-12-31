@@ -4,9 +4,9 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:handrills/hd_themes.dart';
-import 'package:handrills/services/lang_coach_service.dart';
+import 'package:nrs_flutter_lib/coach/n_coach_service.dart';
 import 'package:handrills/widgets/coach/coach.dart';
-import 'package:handrills/widgets/coach/coach_question_page.dart';
+import 'package:nrs_flutter_lib/coach/n_coach_question_page.dart';
 import 'package:handrills/widgets/shared/hd_page_header.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -17,8 +17,9 @@ import 'package:material_ui/material_ui.dart';
 final _questions = jsonEncode([
   for (final noun in ['커피', '물', '주스'])
     {
+      'id': noun,
       'question': '${noun}___ 마셔요.',
-      'tested-abilities': ['object-particle'],
+      'tested-abilities': ['particle_eul_reul_object'],
       'correct-answer-index': 0,
       'choices': ['를', '가', '에'],
     },
@@ -38,7 +39,8 @@ void main() {
     ThemeData? theme,
   }) async {
     posted = [];
-    final service = LangCoachService(
+    final service = NCoachService(
+      app: 'handrills',
       baseUrl: 'http://x',
       client: MockClient((request) async {
         posted.add(jsonDecode(request.body) as Map<String, dynamic>);
@@ -128,7 +130,7 @@ void main() {
     expect(sentence(tester), endsWith('에 마셔요.'));
 
     await previous(tester);
-    expect(find.byType(CoachQuestionPage), findsNothing);
+    expect(find.byType(NCoachQuestionPage), findsNothing);
     await next(tester);
     expect(sentence(tester), endsWith('에 마셔요.'));
   });
@@ -154,6 +156,10 @@ void main() {
     expect(
       [for (final r in results) (r as Map<String, dynamic>)['GivenAnswer']],
       ['를', '가', 'unknown'],
+    );
+    expect(
+      [for (final r in results) (r as Map<String, dynamic>)['TestedAbilities']],
+      List.filled(3, ['particle_eul_reul_object']),
     );
     expect(find.text('조사를 더 연습하세요.'), findsOneWidget);
     expect(find.text('Your coach says'), findsOneWidget);

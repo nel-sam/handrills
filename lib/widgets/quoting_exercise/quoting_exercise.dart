@@ -16,6 +16,7 @@ import 'package:handrills/widgets/shared/hd_exercise_header.dart';
 import 'package:handrills/widgets/shared/hd_exercise_reward_sheet.dart';
 import 'package:handrills/widgets/shared/hd_session_progress.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nrs_flutter_lib/study/study_progress.dart';
 import 'package:nrs_flutter_lib/widgets/n_tap_to_answer.dart';
 import 'package:nrs_flutter_lib/widgets/n_answer_attempt.dart';
 import 'package:nrs_flutter_lib/widgets/n_reward_answer.dart';
@@ -139,7 +140,7 @@ class _QuotingExerciseState extends State<QuotingExercise> {
     // Marked synchronously so repeated onChanged calls can't open a second
     // sheet, and the sheet opens before the user can navigate away.
     _session.markCompleted();
-    _recordResult(state, correct: state.attempt.countsTowardMastery);
+    _recordResult(state, state.attempt.result);
 
     // Let the input finish handling the change before the sheet takes focus.
     await Future<void>.value();
@@ -199,19 +200,23 @@ class _QuotingExerciseState extends State<QuotingExercise> {
 
   /// Moving on with Next without finishing a question counts as incorrect.
   void _recordIfUnfinished(QuotingExerciseState state) {
-    if (!state.attempt.completionHandled) _recordResult(state, correct: false);
+    if (state.attempt.completionHandled) return;
+    _recordResult(
+      state,
+      state.attempt.usedHint ? StudyResult.hinted : StudyResult.corrected,
+    );
   }
 
   /// Each question counts once toward its combination's % correct.
-  void _recordResult(QuotingExerciseState state, {required bool correct}) {
+  void _recordResult(QuotingExerciseState state, StudyResult result) {
     if (state.resultRecorded) return;
     state.resultRecorded = true;
-    unawaited(_saveResult(state.scene.combo, correct: correct));
+    unawaited(_saveResult(state.scene.combo, result));
   }
 
-  Future<void> _saveResult(QuoteCombo combo, {required bool correct}) async {
+  Future<void> _saveResult(QuoteCombo combo, StudyResult result) async {
     try {
-      await widget.store.recordResult(combo, correct: correct);
+      await widget.store.recordResult(combo, result);
     } on Exception {
       _showSaveError();
     }
