@@ -9,7 +9,11 @@ import 'package:nrs_flutter_lib/study/study_mix.dart';
 
 /// Feature switches from the API.
 class Config {
-  const Config({this.enableAuth = true, this.studyMix});
+  const Config({
+    this.enableAuth = true,
+    this.studyMix,
+    this.minSupportedVersion,
+  });
 
   factory Config.fromJson(Map<String, dynamic> json) {
     final enableAuth = json['enableAuth'];
@@ -19,6 +23,10 @@ class Config {
     return Config(
       enableAuth: enableAuth,
       studyMix: _studyMixFrom(json['studyMix']),
+      minSupportedVersion: switch (json['minSupportedVersion']) {
+        final String version => version,
+        _ => null,
+      },
     );
   }
 
@@ -28,6 +36,9 @@ class Config {
 
   /// This app's study tuning, or null to keep the local tuning file's.
   final StudyMix? studyMix;
+
+  /// Older versions are asked to update. Null, or not a version: none are.
+  final String? minSupportedVersion;
 }
 
 /// Bad tuning is dropped on its own, so it never costs the rest of the

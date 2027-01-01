@@ -20,6 +20,9 @@ const quoteCombos = <QuoteCombo>[
 ];
 
 /// Storage key for [combo], e.g. "statement_past".
+///
+/// Careful: renaming a [QuoteType] or [QuoteTense] value changes the key and
+/// loses its saved progress.
 String quoteComboKey(QuoteCombo combo) =>
     '${combo.type.name}_${combo.tense.name}';
 

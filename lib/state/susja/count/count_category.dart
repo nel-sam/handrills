@@ -40,6 +40,7 @@ enum CountCategory {
     required this.maxCount,
   });
 
+  /// Part of the saved progress, so don't change it.
   final String key;
   final String counter;
   final TestedAbility ability;

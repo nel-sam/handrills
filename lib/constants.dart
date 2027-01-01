@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nrs_flutter_lib/auth/n_auth_config.dart';
 import 'package:nrs_flutter_lib/pro/n_pro_config.dart';
+import 'package:nrs_flutter_lib/update/n_store_listing.dart';
 
 const AGE_EXERCISE_COUNT = 10;
 const String APP_NAME = "HanDrills";
@@ -53,4 +54,10 @@ const String LANG_COACH_API_HOST = String.fromEnvironment(
 const PRO_CONFIG = NProConfig(
   appleApiKey: 'appl_QqJXBeMjjybNOrbsFWCQyZXpiGF',
   googleApiKey: 'goog_etRSgoCOZaCnNGZoyRwhECyaHvG',
+);
+
+/// Where the update page sends people.
+const STORE_LISTING = NStoreListing(
+  appStoreId: '1602883122',
+  androidPackage: 'com.nrsdev.handrills',
 );

@@ -718,5 +718,8 @@
   "spotlight_kr_pronoun_4_context": "Introduce yourself politely.",
   "spotlight_kr_pronoun_5": "I like coffee.",
   "spotlight_kr_pronoun_5_context": "Tell a close friend what you like.",
-  "spotlight_kr_pronoun_6": "Who made this? I did."
+  "spotlight_kr_pronoun_6": "Who made this? I did.",
+  "update_title": "Time to update",
+  "update_details": "This version is too old to keep working. Update the app to keep practicing. Your progress stays on this device.",
+  "update_button": "Update"
 }

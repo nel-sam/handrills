@@ -1,4 +1,5 @@
 /// What kind of sentence the speaker said, which decides the quote ending.
+/// The names are part of saved progress: renaming one loses it.
 enum QuoteType {
   /// -(ㄴ/는)다고
   statement('quote_type_statement'),

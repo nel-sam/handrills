@@ -718,5 +718,8 @@
   "spotlight_kr_pronoun_4_context": "Preséntate con cortesía.",
   "spotlight_kr_pronoun_5": "Me gusta el café.",
   "spotlight_kr_pronoun_5_context": "Dile a un amigo cercano qué te gusta.",
-  "spotlight_kr_pronoun_6": "¿Quién hizo esto? Yo."
+  "spotlight_kr_pronoun_6": "¿Quién hizo esto? Yo.",
+  "update_title": "Hora de actualizar",
+  "update_details": "Esta versión es demasiado antigua y ya no funciona. Actualiza la app para seguir practicando. Tu progreso se queda en este dispositivo.",
+  "update_button": "Actualizar"
 }
